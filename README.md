@@ -41,7 +41,9 @@ I laboratori non sono numerati: la pagina iniziale li raggruppa per branca della
 | Elettricità | Resistenze in serie e in parallelo | Circuiti | `labs/circuiti/` |
 | Elettricità | Il circuito RC | Circuiti | `labs/rc/` |
 | Magnetismo | Il campo magnetico | Campo magnetico | `labs/campo-magnetico/` |
-| Magnetismo | Le esperienze di Ampère e di Faraday | Forze magnetiche | `labs/ampere-faraday/` |
+| Magnetismo | Le esperienze di Ørsted, Ampère e Faraday | Forze magnetiche | `labs/ampere-faraday/` |
+| Magnetismo | La forza di Lorentz | Forze magnetiche | `labs/lorentz/` |
+| Magnetismo | La legge di Faraday-Neumann-Lenz | Induzione elettromagnetica | `labs/faraday-neumann-lenz/` |
 | Astronomia | I satelliti | Gravitazione | `labs/satelliti/` |
 | Astronomia | Il sistema solare | Gravitazione | `labs/sistema-solare/` |
 | Astronomia | Le eclissi | Eclissi | `labs/eclissi/` |
@@ -239,10 +241,18 @@ labs/campo-magnetico/      il campo magnetico
   js/filings.js            la limatura: sparsa, poi a ogni colpo girata lungo il campo e messa in catene lungo le linee; i granelli si rizzano sopra i poli
   js/rig.js                lastra di plexiglas su piedini o su gambe, magneti di ferrite, filo, spira e solenoide con le basette, alimentatore da 20 A, bussole, linee di campo sulla lastra e nello spazio con le frecce, teslametro con la sonda di Hall
   js/ui.js, main.js
-labs/ampere-faraday/       le esperienze di Ampère e di Faraday
-  js/physics.js            altalena di Faraday fra i poli (F = I L × B, pendolo smorzato), strisce di Ampère (corde tese con la forza μ0 I1 I2 / 2πd, contatto)
-  js/rig.js                colonnine con i ganci, altalena d'ottone, magneti a U sul rialzo, goniometro; portale con le strisce di alluminio, mollette, ponticelli, righello, campo a metà altezza; alimentatore per correnti forti, cavi, frecce di I, B e F
+labs/ampere-faraday/       le esperienze di Ørsted, Ampère e Faraday
+  js/physics.js            ago di Ørsted (campo del filo finito più quello terrestre, pendolo di torsione), altalena di Faraday fra i poli (F = I L × B, pendolo smorzato), strisce di Ampère (corde tese con la forza μ0 I1 I2 / 2πd, contatto)
+  js/rig.js                bussola sul tavolino di plexiglas, filo con i morsetti scorrevoli sopra o sotto l'ago, righello, cerchi del campo; colonnine con i ganci, altalena d'ottone, magneti a U sul rialzo, goniometro; portale con le strisce di alluminio, mollette, ponticelli, righello, campo a metà altezza; alimentatore per correnti forti, cavi, frecce di I, B e F
   js/ui.js, main.js
+labs/lorentz/              la forza di Lorentz
+  js/physics.js            campo delle bobine di Helmholtz (spire con gli integrali ellittici), traiettoria degli elettroni col passo di Boris fino al vetro o al cannone, diametro letto sui segni, corrente per un dato diametro
+  js/rig.js                bobine di rame con la carcassa e il piede, tubo a fascio filiforme sul supporto girevole con la scala dei gradi, cannone elettronico, scaletta dei segni fluorescenti, fascio luminoso, elettroni, telo nero, alimentatori, cavi, frecce di v, F e B
+  js/ui.js, main.js        controlli, schema visto lungo il campo con la velocità e la forza, grafici del diametro e della corrente, del raggio e della tensione, di e/m
+labs/faraday-neumann-lenz/ la legge di Faraday-Neumann-Lenz
+  js/physics.js            flusso di un magnete cilindrico in una spira (mutue induttanze, integrali ellittici), flusso concatenato con la bobina, ago del galvanometro smorzato, alternatore (N B S cos θ), freno delle correnti parassite in un tubo a parete sottile, caduta con la velocità limite
+  js/rig.js                guida con il righello, bobine da 300, 600 e 1200 spire, magnete sull'asta; giogo con i poli, bobina rotante con la manovella, anelli o commutatore con le spazzole; telaio con i tubi di rame, alluminio e plexiglas, piastrina di sgancio, fotocellule, cronometro; galvanometro a zero centrale, cavi, correnti indotte e poli
+  js/ui.js, main.js        controlli, magnete trascinabile, schemi con il verso delle correnti, grafici di ε e del flusso nel tempo, del picco con la velocità e la frequenza, della discesa e della velocità nei tubi
 
 Astronomia
 labs/satelliti/            i satelliti

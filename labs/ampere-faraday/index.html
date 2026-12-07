@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le esperienze di Ampère e di Faraday — Galileo Sim</title>
-<meta name="description" content="Le forze magnetiche sulle correnti in 3D: l'altalena di Faraday fra i poli di uno, due o tre magneti a U, con il goniometro per misurare F = BIL; e le due strisce di alluminio di Ampère, che si respingono con correnti opposte e si attraggono con correnti concordi.">
+<title>Le esperienze di Ørsted, Ampère e Faraday — Galileo Sim</title>
+<meta name="description" content="Le forze magnetiche sulle correnti in 3D: il filo di Ørsted che fa deviare l'ago di una bussola, sopra o sotto, lungo il meridiano o da ovest a est; l'altalena di Faraday fra i poli di uno, due o tre magneti a U, con il goniometro per misurare F = BIL; e le due strisce di alluminio di Ampère, che si respingono con correnti opposte e si attraggono con correnti concordi.">
 <meta name="theme-color" content="#e6e9ee">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,7 +15,7 @@
 </script>
 </head>
 <body>
-<canvas id="stage" aria-label="Scena 3D: un'altalena d'ottone appesa a due colonnine, con il tratto orizzontale fra i poli di magneti a U rossi, e un goniometro trasparente accanto"></canvas>
+<canvas id="stage" aria-label="Scena 3D: una bussola su un tavolino di plexiglas con un filo di rame teso sopra, oppure un'altalena d'ottone appesa a due colonnine, con il tratto orizzontale fra i poli di magneti a U rossi, e un goniometro trasparente accanto"></canvas>
 <div id="labels" aria-hidden="true"></div>
 <div id="scrim" aria-hidden="true"></div>
 
@@ -23,34 +23,44 @@
   <header class="masthead">
     <a class="back" href="../../">← Galileo Sim</a>
     <p class="kicker">Magnetismo · Forze magnetiche</p>
-    <h1>Le esperienze di <em>Ampère</em> e di <em>Faraday</em></h1>
-    <p class="lede">Un magnete spinge un filo percorso da corrente, e due correnti si spingono fra loro: si attraggono se vanno nello stesso verso, si respingono se vanno in versi opposti.</p>
+    <h1>Le esperienze di <em>Ørsted</em>, <em>Ampère</em> e <em>Faraday</em></h1>
+    <p class="lede">Una corrente fa girare l'ago di una bussola, un magnete spinge un filo percorso da corrente, e due correnti si spingono fra loro: si attraggono se vanno nello stesso verso, si respingono se vanno in versi opposti.</p>
   </header>
   <div class="scroll">
     <section class="sec">
       <h2>Esperienza <span>01</span></h2>
       <div data-ctl="exp"></div>
     </section>
-    <section class="sec only-f">
-      <h2>L'altalena <span>02</span></h2>
+    <section class="sec">
+      <h2>La corrente <span>02</span></h2>
       <div data-ctl="on"></div>
-      <div class="row" data-ctl="I"></div>
-      <div data-ctl="rev"></div>
+      <div class="row" data-exp="faraday oersted" data-ctl="I"></div>
+      <div data-exp="faraday oersted" data-ctl="rev"></div>
+      <div class="row" data-exp="ampere" data-ctl="Ia" hidden></div>
+    </section>
+    <section class="sec" data-exp="oersted" hidden>
+      <h2>Il filo e l'ago <span>03</span></h2>
+      <div data-ctl="pos"></div>
+      <div class="row" data-ctl="h"></div>
+      <div data-ctl="dir"></div>
+    </section>
+    <section class="sec" data-exp="faraday">
+      <h2>L'altalena <span>03</span></h2>
       <div data-ctl="nMag"></div>
       <div data-ctl="flip"></div>
     </section>
-    <section class="sec only-a" hidden>
-      <h2>Le strisce <span>02</span></h2>
-      <div class="row" data-ctl="Ia"></div>
+    <section class="sec" data-exp="ampere" hidden>
+      <h2>Le strisce <span>03</span></h2>
       <div data-ctl="mode"></div>
     </section>
     <section class="sec">
-      <h2>Osservare <span>03</span></h2>
+      <h2>Osservare <span>04</span></h2>
       <div data-ctl="vectors"></div>
-      <div class="only-a" data-ctl="lines" hidden></div>
+      <div data-exp="oersted" data-ctl="rings" hidden></div>
+      <div data-exp="ampere" data-ctl="lines" hidden></div>
     </section>
     <section class="sec">
-      <h2>Vista <span>04</span></h2>
+      <h2>Vista <span>05</span></h2>
       <div data-ctl="outline"></div>
       <div data-ctl="labels"></div>
       <span class="seg-label" style="margin-top:10px">Inquadrature</span>
@@ -63,6 +73,7 @@
     </section>
     <details class="about">
       <summary>Dentro la simulazione</summary>
+      <p><b>L'ago di Ørsted.</b> Un filo di rame lungo 26 cm, teso fra due morsetti, passa sopra o sotto l'ago di una bussola, alla distanza scelta. Il campo del filo all'ago è quello di un tratto rettilineo, μ0 I / (2π d) per un fattore di poco minore di 1 dovuto alla lunghezza finita, perpendicolare al filo; si somma alla componente orizzontale del campo terrestre, 22 μT verso il nord. L'ago si ferma lungo il campo totale: con il filo sul meridiano, tan φ = B<sub>filo</sub> / B<sub>T</sub>. È un pendolo di torsione che oscilla con un periodo di 1,6 s nel solo campo terrestre, smorzato dall'aria. Il quadrante è graduato in gradi e si legge al mezzo grado. I cavi arrivano da lontano e il loro campo è trascurato.</p>
       <p><b>L'altalena di Faraday.</b> Il tratto orizzontale, un tondino d'ottone di 20 cm, pende da due fili di rame lunghi 20 cm; con i fili pesa 35 g. Fra le espansioni polari di ogni magnete a U, larghe 4 cm e profonde 10, il campo è verticale e vale 90 mT, e cala in pochi millimetri ai bordi. La forza F = I L × B è orizzontale: l'altalena si inclina finché la forza bilancia il peso, tan θ = F / mg, oscillando un poco. Se esce troppo dai poli la forza diminuisce.</p>
       <p><b>Le strisce di Ampère.</b> Due nastri di alluminio larghi 12 mm e lunghi 50 cm, a 16 mm l'uno dall'altro, tesi da due mollette con 12 mN. Ogni tratto subisce la forza per metro μ0 I1 I2 / (2π d), con la distanza d di quel tratto: la forma viene dall'equazione della corda tesa, con un po' d'attrito dell'aria. In serie le correnti sono opposte e uguali a quella dell'alimentatore; in parallelo hanno lo stesso verso e ciascuna è la metà. Quando si attraggono, avvicinandosi la forza cresce: oltre una certa corrente si chiudono di colpo e restano attaccate.</p>
       <p><b>Il campo a metà altezza.</b> Le linee del campo delle due correnti sono le curve di livello di ψ = ln r₁ ± ln r₂, calcolate come se le strisce fossero due fili.</p>

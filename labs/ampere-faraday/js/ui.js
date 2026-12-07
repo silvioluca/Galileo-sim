@@ -12,15 +12,19 @@ export function createUI(state, ctx, on) {
   const { slider, toggle, seg, refresh } = createControls(state, on);
   const T = ctx.text;
 
-  seg('exp', 'Esperienza', [['faraday', 'Faraday', 'un magnete spinge una corrente: l\'altalena fra i poli'], ['ampere', 'Ampère', 'due correnti si attraggono o si respingono: le strisce di alluminio']]);
+  seg('exp', 'Esperienza', [['oersted', 'Ørsted', 'una corrente fa girare l\'ago di una bussola'], ['ampere', 'Ampère', 'due correnti si attraggono o si respingono: le strisce di alluminio'], ['faraday', 'Faraday', 'un magnete spinge una corrente: l\'altalena fra i poli']]);
   toggle('on', 'Alimentatore acceso', 'corrente continua');
   slider('I', { range: () => [0, 10, 0.05], read: () => state.I, write: (v) => { state.I = v; }, label: () => 'Corrente', text: T.I });
   toggle('rev', 'Corrente invertita', 'i due cavi scambiati ai morsetti dell\'alimentatore');
+  seg('pos', 'Il filo', [['above', 'Sopra l\'ago'], ['below', 'Sotto l\'ago', 'sotto il tavolino della bussola']]);
+  slider('h', { range: () => [1.5, 6, 0.1], read: () => state.h, write: (v) => { state.h = v; }, label: () => 'Distanza del filo dall\'ago', text: T.h });
+  seg('dir', 'Direzione del filo', [['ns', 'Lungo il meridiano', 'da sud a nord, parallelo all\'ago a riposo'], ['eo', 'Da ovest a est', 'di traverso al meridiano']]);
   seg('nMag', 'Magneti affiancati', [[1, '1'], [2, '2'], [3, '3']]);
   toggle('flip', 'Magneti capovolti', 'il polo nord in basso: il campo fra i poli va verso l\'alto');
   slider('Ia', { range: () => [0, 40, 0.1], read: () => state.Ia, write: (v) => { state.Ia = v; }, label: () => 'Corrente dell\'alimentatore', text: T.Ia });
   seg('mode', 'Le strisce', [['opp', 'In serie', 'la corrente scende in una e sale nell\'altra: versi opposti'], ['same', 'In parallelo', 'la corrente scende in tutte e due: stesso verso, metà per ciascuna']]);
   toggle('vectors', 'Frecce di I, B e F', 'la corrente (giallo), il campo (blu), la forza (rosso)');
+  toggle('rings', 'Le linee del campo del filo', 'cerchi attorno al filo, con il verso del campo');
   toggle('lines', 'Il campo a metà altezza', 'le linee di campo delle due strisce su un foglio orizzontale');
   toggle('outline', 'Contorno', 'evidenzia ciò che si muove');
   toggle('labels', 'Etichette');
@@ -65,12 +69,11 @@ export function createUI(state, ctx, on) {
   return {
     refresh,
     sync() {
-      const f = state.exp === 'faraday';
-      document.querySelectorAll('.only-f').forEach((e) => { e.hidden = !f; });
-      document.querySelectorAll('.only-a').forEach((e) => { e.hidden = f; });
+      const ex = state.exp;
+      document.querySelectorAll('[data-exp]').forEach((e) => { e.hidden = !e.dataset.exp.split(' ').includes(ex); });
       chips($('#views'), ctx.views(), 'view');
-      $('#live-title').textContent = f ? 'L\'esperienza di Faraday' : 'L\'esperienza di Ampère';
-      const list = f ? [['FI', 'F e corrente'], ['FL', 'F e lunghezza']] : [['gap', 'distanza e corrente'], ['shape', 'forma delle strisce']];
+      $('#live-title').textContent = { faraday: 'L\'esperienza di Faraday', ampere: 'L\'esperienza di Ampère', oersted: 'L\'esperienza di Ørsted' }[ex];
+      const list = { faraday: [['FI', 'F e corrente'], ['FL', 'F e lunghezza']], ampere: [['gap', 'distanza e corrente'], ['shape', 'forma delle strisce']], oersted: [['tanI', 'tan φ e corrente'], ['Bd', 'campo e distanza']] }[ex];
       const key = list.map((x) => x[0]).join();
       if (key !== kinds) {
         kinds = key; const host = $('#plot-kind'); host.innerHTML = '';
@@ -146,6 +149,61 @@ export function createUI(state, ctx, on) {
       text('tan θ = F / mg', x0, 280, { size: 22, col: '#6b7380' });
       text(`= ${num(Math.tan(Math.abs(d.th)), 3)}`, x0, 312, { size: 22, col: '#6b7380' });
       text(d.I >= 0 ? '⊙ la corrente viene verso di noi' : '⊗ la corrente si allontana', 18, H - 18, { size: 16, col: '#6b7380', weight: 500 });
+      sc.textBaseline = 'alphabetic';
+    },
+
+    /**
+     * Ørsted, visto dall'alto con il nord in alto: il quadrante, l'ago, il filo sopra o sotto, il campo terrestre (verde),
+     * quello del filo (blu) e la loro somma. d: { phi (verso est), I, h, above, dir, Bw: [nord, est], BE }
+     */
+    drawOersted(d) {
+      const W = sch.width, H = sch.height, cx = 190, cy = H / 2, R = 150;
+      sc.fillStyle = '#f7f7f5'; sc.fillRect(0, 0, W, H);
+      const ns = d.dir === 'ns', sgn = Math.sign(d.I);
+      const band = (alpha) => {
+        sc.save(); sc.globalAlpha = alpha; sc.fillStyle = '#c77a48';
+        if (ns) sc.fillRect(cx - 5, cy - R - 24, 10, 2 * R + 48); else sc.fillRect(cx - R - 24, cy - 5, 2 * R + 48, 10);
+        sc.restore();
+        if (sgn) { const L = R + 6; if (ns) arrow(cx + 22, cy + sgn * (L - 10), cx + 22, cy + sgn * (L - 70), '#e2a400', 4); else arrow(cx - sgn * (L - 10), cy - 22, cx - sgn * (L - 70), cy - 22, '#e2a400', 4); }
+      };
+      if (!d.above) { sc.save(); sc.setLineDash([8, 6]); band(0.55); sc.restore(); }
+      // il quadrante
+      sc.fillStyle = '#ffffff'; sc.strokeStyle = ink; sc.lineWidth = 2.5; sc.beginPath(); sc.arc(cx, cy, R, 0, Math.PI * 2); sc.globalAlpha = d.above ? 1 : 0.82; sc.fill(); sc.globalAlpha = 1; sc.stroke();
+      sc.lineWidth = 1.6;
+      for (let a = 0; a < 360; a += 10) { const r = (a * Math.PI) / 180, r0 = a % 90 === 0 ? R - 18 : R - 10; sc.beginPath(); sc.moveTo(cx + Math.sin(r) * r0, cy - Math.cos(r) * r0); sc.lineTo(cx + Math.sin(r) * R, cy - Math.cos(r) * R); sc.stroke(); }
+      for (const [t, a, col] of [['N', 0, '#c62a1e'], ['E', 90, ink], ['S', 180, ink], ['O', 270, ink]]) { const r = (a * Math.PI) / 180; text(t, cx + Math.sin(r) * (R - 34), cy - Math.cos(r) * (R - 34) + 1, { size: 21, weight: 700, col, align: 'center' }); }
+      // l'ago: la punta nord nella direzione φ dal nord verso est
+      const ux = Math.sin(d.phi), uy = -Math.cos(d.phi), L = R - 52, w = 9;
+      sc.fillStyle = '#c62a1e'; sc.beginPath(); sc.moveTo(cx + ux * L, cy + uy * L); sc.lineTo(cx - uy * w, cy + ux * w); sc.lineTo(cx + uy * w, cy - ux * w); sc.closePath(); sc.fill();
+      sc.fillStyle = '#3d4f6b'; sc.beginPath(); sc.moveTo(cx - ux * L, cy - uy * L); sc.lineTo(cx - uy * w, cy + ux * w); sc.lineTo(cx + uy * w, cy - ux * w); sc.closePath(); sc.fill();
+      sc.fillStyle = '#c9a24f'; sc.beginPath(); sc.arc(cx, cy, 5, 0, Math.PI * 2); sc.fill();
+      if (d.above) band(0.6);
+      // l'angolo
+      const deg = (d.phi * 180) / Math.PI;
+      if (Math.abs(deg) > 0.4) {
+        sc.strokeStyle = '#d2402a'; sc.lineWidth = 2.5; sc.beginPath(); sc.arc(cx, cy, 58, -Math.PI / 2, -Math.PI / 2 + d.phi, d.phi < 0); sc.stroke();
+      }
+      // i campi, con la stessa scala: la somma è la diagonale
+      const BTx = d.BE, Bn = d.Bw[0], Be = d.Bw[1], Sn = BTx + Bn, Se = Be;
+      const k = Math.min(2.4e6, 128 / Math.max(d.BE, Math.hypot(Bn, Be), Math.hypot(Sn, Se)));
+      arrow(cx, cy, cx, cy - BTx * k, '#1f9e6e', 4);
+      if (Math.hypot(Bn, Be) * k > 4) {
+        arrow(cx, cy, cx + Be * k, cy - Bn * k, '#2a56b8', 4);
+        sc.save(); sc.setLineDash([5, 5]); sc.strokeStyle = 'rgba(42,47,54,0.45)'; sc.lineWidth = 1.5; sc.beginPath(); sc.moveTo(cx + Be * k, cy - Bn * k); sc.lineTo(cx + Se * k, cy - Sn * k); sc.lineTo(cx, cy - BTx * k); sc.stroke(); sc.restore();
+        arrow(cx, cy, cx + Se * k, cy - Sn * k, 'rgba(42,47,54,0.75)', 3);
+      }
+      // le formule
+      const x0 = 410, Bw = Math.hypot(Bn, Be) * 1e6;
+      text('visto dall\'alto', x0, 30, { size: 19, col: '#6b7380', weight: 500 });
+      text('B = μ0 I / 2π d', x0, 76, { size: 28, weight: 700 });
+      text(`I = ${num(Math.abs(d.I), 2)} A`, x0, 120, { size: 21 });
+      text(`d = ${num(d.h * 100, 1)} cm`, x0, 150, { size: 21 });
+      text(`B filo = ${num(Bw, 1)} μT`, x0, 186, { size: 21, col: '#2a56b8' });
+      text(`B terra = ${num(d.BE * 1e6, 0)} μT`, x0, 216, { size: 21, col: '#1f9e6e' });
+      if (ns) { text('tan φ = B filo / B terra', x0, 262, { size: 21, col: '#6b7380' }); text(`= ${num(Bw / (d.BE * 1e6), 3)}`, x0, 292, { size: 21, col: '#6b7380' }); }
+      else { text('il campo del filo', x0, 262, { size: 21, col: '#6b7380' }); text(Bn >= 0 ? 'rinforza quello terrestre' : 'si oppone a quello terrestre', x0, 292, { size: 21, col: '#6b7380' }); }
+      text(`φ = ${num(Math.abs(deg), 1)}°${Math.abs(deg) < 0.4 ? '' : deg > 0 ? ' verso est' : ' verso ovest'}`, x0, 334, { size: 24, col: '#d2402a' });
+      text(d.above ? 'il filo passa sopra l\'ago' : 'il filo passa sotto l\'ago', 18, H - 16, { size: 19, col: '#6b7380', weight: 500 });
       sc.textBaseline = 'alphabetic';
     },
 

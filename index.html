@@ -63,7 +63,7 @@ h1 em { font-style: italic; font-weight: 320; }
 .lab h2 em { font-style: italic; font-weight: 340; }
 .lab p { margin: 0 0 20px; color: var(--ink-2); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 26px; padding: 0; list-style: none; }
-.tags li { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.6); color: var(--ink-2); }
+.tags li { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.6); color: var(--ink-2); }
 .go { margin-top: auto; display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; background: var(--ink); color: #fff; border-radius: 999px; padding: 10px 18px 10px 12px; font-weight: 500; font-size: 14px; }
 .go i { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px #fff inset; }
 
@@ -73,7 +73,7 @@ h1 em { font-style: italic; font-weight: 320; }
 .labs.grid .lab + .lab { margin-top: 0; }
 .labs.grid .lab figure { min-height: 0; aspect-ratio: 16 / 10; }
 .labs.grid .lab .body { padding: 15px 17px 18px; flex: 1; }
-.labs.grid .lab .no { font-size: 10px; }
+.labs.grid .lab .no { font-size: 11px; letter-spacing: 0.12em; }
 .labs.grid .lab h2 { font-size: 24px; margin: 9px 0 9px; }
 .labs.grid .lab p { font-size: 13.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 16px; }
 .labs.grid .tags { display: none; }
@@ -95,7 +95,7 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
   .labs.grid .lab { border-radius: 14px; }
   .labs.grid .lab figure { aspect-ratio: 4 / 3; }
   .labs.grid .lab .body { padding: 10px 12px 13px; }
-  .labs.grid .lab .no { font-size: 9px; letter-spacing: 0.12em; }
+  .labs.grid .lab .no { font-size: 11px; letter-spacing: 0.06em; }
   .labs.grid .lab h2 { font-size: 19px; line-height: 1.05; margin: 6px 0 0; }
   .labs.grid .lab p, .labs.grid .go { display: none; }
 }
@@ -499,9 +499,29 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
           <figure><img src="./assets/lab-ampere-faraday.jpg" alt="Un'altalena d'ottone appesa a due colonnine, con il tratto orizzontale fra i poli di tre magneti a U rossi, inclinata dalla forza magnetica davanti a un goniometro trasparente" width="1600" height="1000" loading="lazy"></figure>
           <div class="body">
             <span class="no">Forze magnetiche</span>
-            <h2>Le esperienze di <em>Ampère</em> e di <em>Faraday</em></h2>
-            <p>Un magnete spinge una corrente: l'altalena di Faraday fra i poli di uno, due o tre magneti a U si inclina, e dall'angolo sul goniometro si ricava F = B I L. Due correnti si spingono fra loro: le strisce di alluminio di Ampère si respingono se le correnti sono opposte, si attraggono, fino a chiudersi, se sono concordi.</p>
-            <ul class="tags"><li>F = I L × B</li><li>altalena di Faraday</li><li>F/L = μ0 I1 I2 / 2πd</li><li>correnti parallele</li><li>regola della mano destra</li></ul>
+            <h2>Le esperienze di <em>Ørsted</em>, <em>Ampère</em> e <em>Faraday</em></h2>
+            <p>Una corrente fa girare l'ago di una bussola: il filo di Ørsted, sopra o sotto l'ago, lo devia da una parte o dall'altra, e da tan φ si ricava il campo del filo. Un magnete spinge una corrente: l'altalena di Faraday fra i poli di uno, due o tre magneti a U si inclina, e dall'angolo sul goniometro si ricava F = B I L. Due correnti si spingono fra loro: le strisce di alluminio di Ampère si respingono se le correnti sono opposte, si attraggono, fino a chiudersi, se sono concordi.</p>
+            <ul class="tags"><li>ago di Ørsted</li><li>F = I L × B</li><li>altalena di Faraday</li><li>F/L = μ0 I1 I2 / 2πd</li><li>correnti parallele</li><li>regola della mano destra</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/lorentz/">
+          <figure><img src="./assets/lab-lorentz.jpg" alt="Una sfera di vetro fra due grandi bobine di rame, davanti a un telo nero; dentro, un fascio di elettroni azzurro chiuso in un cerchio che parte da un piccolo cannone metallico e passa su una scaletta di segni" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Forze magnetiche</span>
+            <h2>La forza di <em>Lorentz</em></h2>
+            <p>Un fascio di elettroni fra le bobine di Helmholtz si curva in un cerchio: la forza q v × B è sempre di traverso alla velocità. Cambia la tensione e la corrente, inverti il campo, gira il tubo per ottenere un'elica, e dal diametro letto sui segni ricava e/m, il rapporto fra la carica e la massa dell'elettrone.</p>
+            <ul class="tags"><li>F = q v × B</li><li>tubo a fascio filiforme</li><li>bobine di Helmholtz</li><li>r = mv / eB</li><li>e/m dell'elettrone</li><li>elica</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/faraday-neumann-lenz/">
+          <figure><img src="./assets/lab-faraday-neumann-lenz.jpg" alt="Un magnete rosso e blu che entra in una bobina di rame su una guida d'alluminio con il righello; due cavi, uno rosso e uno nero, portano a un galvanometro a zero centrale con l'ago spostato a sinistra" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Induzione elettromagnetica</span>
+            <h2>La legge di <em>Faraday-Neumann-Lenz</em></h2>
+            <p>Spingi un magnete in una bobina e l'ago del galvanometro scatta; fermalo e torna a zero; tiralo fuori e scatta dall'altra parte. Fai girare una bobina fra i poli di un magnete per avere una tensione alternata, o continua con il commutatore. Lascia cadere tre magneti in tubi di rame, alluminio e plexiglas: le correnti indotte li frenano, e con i tubi in sezione si vede come.</p>
+            <ul class="tags"><li>ε = −dΦ/dt</li><li>legge di Lenz</li><li>galvanometro</li><li>alternatore</li><li>commutatore</li><li>correnti parassite</li></ul>
             <span class="go"><i></i>Apri il laboratorio</span>
           </div>
         </a>

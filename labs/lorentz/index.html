@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La forza di Lorentz — Galileo Sim</title>
+<meta name="description" content="La forza di Lorentz in 3D: un fascio di elettroni in un tubo a fascio filiforme, fra due bobine di Helmholtz, si curva in un cerchio o in un'elica. La tensione di accelerazione, la corrente nelle bobine, il tubo girevole, la misura del diametro sui segni luminosi e del rapporto e/m dell'elettrone.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: una sfera di vetro su un supporto girevole fra due grandi bobine di rame, con dentro un fascio di elettroni azzurro curvato in cerchio; dietro un telo nero, ai lati due alimentatori collegati con cavi rossi e neri"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Magnetismo · Forze magnetiche</p>
+    <h1>La forza di <em>Lorentz</em></h1>
+    <p class="lede">Un campo magnetico spinge le cariche in moto di traverso alla loro velocità: un fascio di elettroni si curva in un cerchio, e dal suo diametro si pesa l'elettrone.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Il tubo <span>01</span></h2>
+      <div data-ctl="tube"></div>
+      <div class="row" data-ctl="U"></div>
+      <div class="row" data-ctl="alpha"></div>
+    </section>
+    <section class="sec">
+      <h2>Le bobine <span>02</span></h2>
+      <div data-ctl="on"></div>
+      <div class="row" data-ctl="I"></div>
+      <div data-ctl="rev"></div>
+    </section>
+    <section class="sec">
+      <h2>Osservare <span>03</span></h2>
+      <div data-ctl="electrons"></div>
+      <div data-ctl="vectors"></div>
+      <div data-ctl="screen"></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>04</span></h2>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <div class="row" data-ctl="ambient"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Il tubo.</b> Una sfera di vetro di 16 cm con idrogeno a pochi pascal. Il catodo caldo emette elettroni che l'anodo, alla tensione U, accelera fino a v = √(2eU/m): a 250 V quasi diecimila chilometri al secondo. Escono orizzontali, 5,5 cm sotto il centro. Lungo il cammino urtano le molecole del gas, che si illuminano; dove il fascio arriva al vetro lo fa brillare di verde. Sopra l'uscita del cannone, una scaletta porta cinque segni fluorescenti a 2, 4, 6, 8 e 10 cm: quando il fascio ne attraversa uno, il diametro del cerchio è quello.</p>
+      <p><b>Le bobine.</b> Due bobine di Helmholtz di 130 spire e raggio 15 cm, a 15 cm l'una dall'altra, in serie: al centro B = (4/5)<sup>3/2</sup> μ0 n I / R, circa 0,78 mT per ampere, lungo l'asse. Il campo usato nel calcolo è quello vero di due spire circolari, con gli integrali ellittici: lontano dal centro è un po' più debole, e il cerchio non si chiude del tutto. Il campo terrestre è trascurato.</p>
+      <p><b>Il moto.</b> A ogni passo di 0,6 mm la velocità ruota attorno al campo dell'angolo esatto (il metodo di Boris): il modulo resta quello dato dalla tensione, perché la forza di Lorentz non compie lavoro. Girando il tubo, la velocità ha anche una parte lungo il campo, che resta costante: il cerchio diventa un'elica. Gli elettroni disegnati si muovono milioni di volte più lenti di quelli veri.</p>
+      <p><b>La misura.</b> Da r = mv / (eB) e v = √(2eU/m) viene e/m = 8U / (B² D²). Il diametro si legge dove il fascio ripassa sopra il cannone; il campo è quello al centro, come nella misura vera. Il risultato è un poco sotto il valore vero, 1,76 · 10¹¹ C/kg, perché sul cerchio il campo è leggermente più debole che al centro.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>← →</b> corrente nelle bobine · <b>↑ ↓</b> tensione · <b>A</b> annota · <b>P</b> pausa</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le misure">
+  <div class="bar top"><span><b id="live-title">Il diametro del fascio</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="380" aria-label="Il fascio visto lungo il campo, con la velocità e la forza su un elettrone"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="btn small" id="pause" title="Ferma gli elettroni e riprendi (P)">Pausa</button>
+      <button class="btn small" id="note" title="Annota la misura (A)">Annota</button>
+      <button class="btn small" id="clear" title="Cancella i punti annotati">Cancella</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Scaldo il catodo…<small>Galileo Sim · Magnetismo</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

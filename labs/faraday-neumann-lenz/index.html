@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La legge di Faraday-Neumann-Lenz — Galileo Sim</title>
+<meta name="description" content="L'induzione elettromagnetica in 3D: un magnete che entra ed esce da una bobina collegata a un galvanometro a zero centrale, una bobina che gira fra i poli di un magnete con gli anelli o il commutatore, tre magneti che cadono in tubi di rame, alluminio e plexiglas. La f.e.m. ε = −dΦ/dt, le correnti indotte e la legge di Lenz.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: una guida d'alluminio con una bobina di rame e un magnete rosso e blu che può entrarvi, collegata con cavi rossi e neri a un galvanometro a zero centrale; nelle altre esperienze una bobina che gira fra i poli di un magnete e tre tubi verticali in cui cadono dei magneti"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Magnetismo · Induzione elettromagnetica</p>
+    <h1>La legge di <em>Faraday-Neumann-Lenz</em></h1>
+    <p class="lede">Quando il flusso magnetico in un circuito cambia, nel circuito nasce una tensione: ε = −dΦ/dt. Il segno meno è la legge di Lenz: la corrente indotta si oppone sempre alla variazione che l'ha prodotta.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Esperienza <span>01</span></h2>
+      <div data-ctl="exp"></div>
+    </section>
+    <section class="sec" data-exp="magnete">
+      <h2>Il magnete e la bobina <span>02</span></h2>
+      <div class="btnrow">
+        <button class="btn small" id="push" title="Il magnete fino al centro della bobina (Spazio)">Spingi dentro</button>
+        <button class="btn small" id="pull" title="Il magnete fuori dalla bobina (Spazio)">Tira fuori</button>
+        <button class="btn small" id="through" title="Il magnete attraversa tutta la bobina">Attraversa</button>
+      </div>
+      <div class="row" data-ctl="v"></div>
+      <div data-ctl="osc"></div>
+      <div class="row" data-ctl="d"></div>
+      <div data-ctl="mover"></div>
+      <div data-ctl="flip"></div>
+      <div data-ctl="N"></div>
+    </section>
+    <section class="sec" data-exp="alternatore" hidden>
+      <h2>La bobina che gira <span>02</span></h2>
+      <div class="row" data-ctl="f"></div>
+      <div class="row" data-ctl="theta"></div>
+      <div data-ctl="N2"></div>
+      <div data-ctl="ring"></div>
+    </section>
+    <section class="sec" data-exp="tubo" hidden>
+      <h2>I tubi <span>02</span></h2>
+      <div class="btnrow">
+        <button class="btn" id="drop" title="Sposta la piastrina: i tre cadono insieme (Spazio)">Lascia cadere</button>
+        <button class="btn" id="reset3" title="Rimetti i tre in cima ai tubi">Rimetti in cima</button>
+      </div>
+      <div data-ctl="obj"></div>
+      <div data-ctl="cut"></div>
+    </section>
+    <section class="sec">
+      <h2>Osservare <span>03</span></h2>
+      <div data-ctl="induced"></div>
+      <div data-exp="magnete alternatore" data-ctl="vectors"></div>
+      <div data-exp="magnete alternatore" data-ctl="range"></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>04</span></h2>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <div class="row" data-ctl="ambient"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Il magnete e la bobina.</b> Un magnete d'alnico lungo 10 cm, di 18 mm di diametro, magnetizzato in modo uniforme: equivale a una corrente che gira attorno al suo fianco. La bobina ha un foro di 37 mm e l'avvolgimento lungo 6 cm, con 300, 600 o 1200 spire. Il flusso in ogni spira è la somma delle mutue induttanze fra spire coassiali, con gli integrali ellittici; sommando su 96 spire campione si ottiene il flusso concatenato NΦ in funzione della posizione del magnete. La f.e.m. è la variazione di NΦ fra un fotogramma e il successivo, divisa per il tempo.</p>
+      <p><b>Il galvanometro.</b> A zero centrale, con 1 kΩ di resistenza interna: la corrente è ε diviso per la resistenza del circuito. L'ago ha un periodo proprio di 0,6 s ed è quasi criticamente smorzato: segue le variazioni lente, ma a un colpo rapido risponde con uno scatto più piccolo del picco vero, e sopra un giro al secondo dell'alternatore non riesce più a seguire. Con 1 kΩ la corrente è di pochi decimi di milliampere, e la forza che la bobina esercita sul magnete, pochi micronewton, non si sente: per Lenz contano il verso della corrente e i poli che nascono.</p>
+      <p><b>L'alternatore.</b> Fra le espansioni polari il campo è supposto uniforme, 80 mT. La bobina è di 5 × 7 cm, con 50, 100 o 200 spire: Φ = N B S cos θ, ε = N B S ω sin θ. Con i due anelli ogni spazzola resta sempre collegata allo stesso capo della bobina e la tensione è alternata; con il commutatore le spazzole si scambiano quando la bobina è perpendicolare al campo, dove ε passa per zero.</p>
+      <p><b>Il magnete nel tubo.</b> Magneti al neodimio di 12 × 12 mm, 10,2 g; tubi lunghi 50 cm, con il foro di 13 mm e la parete di 1,5 mm; rame σ = 5,8 · 10⁷ S/m, alluminio 3,5 · 10⁷ S/m. In ogni anello sottile del tubo il flusso cambia mentre il magnete passa, e la corrente indotta dissipa energia: la forza frenante è F = k v, con k = σ w / (2π a) ∫ (dΦ/dz)² dz lungo il tubo, più piccolo vicino alle estremità. Il magnete raggiunge in pochi millisecondi la velocità limite m g / k, 3,5 cm/s nel rame e 5,8 nell'alluminio. La parete è trattata come sottile, il campo delle correnti indotte non modifica la magnetizzazione, l'aria è trascurata.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina</b> per ruotare · <b>trascina il magnete</b> per muoverlo · <b>rotella</b> per lo zoom · <b>Spazio</b> avvia · <b>A</b> annota · <b>P</b> pausa</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le misure">
+  <div class="bar top"><span><b id="live-title">Il magnete e la bobina</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="380" aria-label="Schema dell'esperienza, con il verso delle correnti indotte"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="btn small" id="pause" title="Ferma e riprendi (P)">Pausa</button>
+      <button class="btn small" id="note" data-exp="magnete alternatore" title="Annota il picco della f.e.m. (A)">Annota</button>
+      <button class="btn small" id="clear" data-exp="magnete alternatore" title="Cancella i punti annotati">Cancella</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Avvolgo le bobine…<small>Galileo Sim · Magnetismo</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

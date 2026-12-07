@@ -4,15 +4,18 @@
 // goniometro trasparente accanto per leggere l'inclinazione.
 // Ampère: un portale con due strisce di alluminio verticali, tese da due mollette, i morsetti in alto e in basso, i
 // ponticelli che le mettono in serie o in parallelo, un righello dietro le strisce a metà altezza.
+// Ørsted: una base rotonda, una bussola su un tavolino di plexiglas, un filo di rame teso fra due morsetti che scorrono su
+// due colonnine, sopra o sotto l'ago, lungo il meridiano o da ovest a est; un righello sulla colonnina.
 // In comune: l'alimentatore per correnti forti, i cavi con le spine a banana, le frecce di I, B e F.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { canvasTexture } from '../../../shared/js/geo.js';
 import { SegBuffer } from '../../../shared/js/lines.js';
 import { Arrow } from '../../../shared/js/arrow.js';
-import { SWING, MAGNET, ROD_Y, STRIPS, magnetX } from './physics.js';
+import { SWING, MAGNET, ROD_Y, STRIPS, OERSTED, magnetX } from './physics.js';
 
 const MONO = '"Geist Mono Variable", Consolas, monospace';
 const FONT = '"Geist Variable", "Segoe UI", Arial, sans-serif';
@@ -42,6 +45,7 @@ export class Rig {
     };
     this._buildFaraday();
     this._buildAmpere();
+    this._buildOersted();
     this._buildSupply();
     this._buildArrows();
     this.cables = new THREE.Group(); this.group.add(this.cables);
@@ -216,6 +220,102 @@ export class Rig {
     buf.commit();
   }
 
+  // ───────────────────────────── Ørsted ─────────────────────────────
+  _buildOersted() {
+    const g = this.oersted = new THREE.Group(); this.group.add(g);
+    const O = OERSTED, P = O.P, NY = O.needleY;
+    this._mesh(cyl(0.175, 0.177, 0.016, 64).translate(0, 0.008, 0), this.M.dark, g);
+    // il tavolino di plexiglas su quattro gambe d'ottone: il filo può passare anche sotto la bussola
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) this._mesh(cyl(0.0024, 0.0024, P - 0.004 - 0.016, 16).translate(sx * 0.047, 0.016 + (P - 0.02) / 2, sz * 0.047), this.M.chrome, g);
+    const plate = this._mesh(new RoundedBoxGeometry(0.11, 0.004, 0.11, 2, 0.0015).translate(0, P - 0.002, 0), new THREE.MeshPhysicalMaterial({ color: '#eef4f8', transparent: true, opacity: 0.28, roughness: 0.08, clearcoat: 1, depthWrite: false }), g, false);
+    plate.userData.noAO = true; plate.userData.noOutline = true; plate.renderOrder = 2;
+    // la bussola: la scatola d'ottone, il quadrante a quadranti (0° al nord e al sud, 90° all'est e all'ovest), l'ago, il vetro
+    const cg = this.compass = new THREE.Group(); cg.position.y = P; g.add(cg);
+    const prof = [[0, 0], [0.044, 0], [0.045, 0.001], [0.045, 0.0148], [0.0438, 0.016], [0.0418, 0.016], [0.0416, 0.002], [0, 0.002]].map(([r, y]) => new THREE.Vector2(r, y));
+    this._mesh(new THREE.LatheGeometry(prof, 64), this.M.brass, cg);
+    const card = canvasTexture(1024, 1024, (c) => {
+      c.fillStyle = '#f4f1ea'; c.beginPath(); c.arc(512, 512, 512, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#23272d'; c.fillStyle = '#23272d';
+      for (let d = 0; d < 360; d++) {
+        const a = (d * Math.PI) / 180, r0 = d % 10 === 0 ? 420 : d % 5 === 0 ? 452 : 470;
+        c.lineWidth = d % 10 === 0 ? 4 : d % 5 === 0 ? 2.6 : 1.6;
+        c.beginPath(); c.moveTo(512 + Math.cos(a) * r0, 512 + Math.sin(a) * r0); c.lineTo(512 + Math.cos(a) * 500, 512 + Math.sin(a) * 500); c.stroke();
+      }
+      c.beginPath(); c.arc(512, 512, 500, 0, Math.PI * 2); c.lineWidth = 3; c.stroke();
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      for (let d = 0; d < 360; d += 10) {
+        const q = d % 180, v = q <= 90 ? q : 180 - q, a = (d * Math.PI) / 180;
+        c.save(); c.translate(512 + Math.cos(a) * 378, 512 + Math.sin(a) * 378); c.rotate(a + Math.PI / 2);
+        c.font = `600 ${v % 30 === 0 ? 40 : 32}px ${MONO}`; c.fillText(String(v), 0, 0); c.restore();
+      }
+      // il nord lungo +x (a destra sulla tela), l'est lungo +z (in basso)
+      for (const [t, a, col] of [['N', 0, '#c62a1e'], ['E', 90, '#23272d'], ['S', 180, '#23272d'], ['O', 270, '#23272d']]) {
+        const r = (a * Math.PI) / 180;
+        c.save(); c.translate(512 + Math.cos(r) * 285, 512 + Math.sin(r) * 285); c.rotate(r + Math.PI / 2);
+        c.fillStyle = col; c.font = `700 66px ${FONT}`; c.fillText(t, 0, 4); c.restore();
+      }
+      c.strokeStyle = 'rgba(35,39,45,0.35)'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(512 - 240, 512); c.lineTo(512 + 240, 512); c.moveTo(512, 512 - 240); c.lineTo(512, 512 + 240); c.stroke();
+    }, { aniso: 8 });
+    const dial = new THREE.Mesh(new THREE.CircleGeometry(0.0416, 72).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: card, roughness: 0.6 }));
+    dial.position.y = 0.0021; dial.receiveShadow = true; dial.userData.noOutline = true; cg.add(dial);
+    this._mesh(cyl(0.0006, 0.0006, NY - P - 0.002, 8).translate(0, 0.002 + (NY - P - 0.002) / 2, 0), this.M.brass, cg, false);
+    // l'ago: un rombo d'acciaio, la metà nord rossa, su un cappelletto d'ottone
+    const nd = this.needle = new THREE.Group(); nd.position.y = NY - P; cg.add(nd);
+    const half = (sgn, mat) => { const s = new THREE.Shape(); s.moveTo(0, 0.0032); s.lineTo(sgn * 0.035, 0); s.lineTo(0, -0.0032); s.closePath(); this._mesh(new THREE.ExtrudeGeometry(s, { depth: 0.0008, bevelEnabled: true, bevelThickness: 0.0002, bevelSize: 0.0002, bevelSegments: 1 }).rotateX(-Math.PI / 2), mat, nd); };
+    half(1, this.M.red); half(-1, std({ color: '#3d4f6b', metalness: 0.6, roughness: 0.35 }));
+    this._mesh(cyl(0.0018, 0.0024, 0.0022, 16).translate(0, 0.0012, 0), this.M.brass, nd, false);
+    const glass = this._mesh(cyl(0.0418, 0.0418, 0.0006, 64).translate(0, 0.0148, 0), new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.12, roughness: 0.03, clearcoat: 1, depthWrite: false }), cg, false);
+    glass.renderOrder = 3; glass.userData.noOutline = true; glass.userData.noAO = true;
+    // il supporto del filo: due colonnine isolanti con i morsetti scorrevoli; gira tutto insieme per la direzione del filo
+    const st = this.oStand = new THREE.Group(); g.add(st);
+    const PX = 0.15, TOP = 0.205;
+    for (const s of [-1, 1]) {
+      this._mesh(cyl(0.02, 0.021, 0.008, 32).translate(s * PX, 0.02, 0), this.M.black, st);
+      this._mesh(cyl(0.0055, 0.0055, TOP - 0.024, 20).translate(s * PX, 0.024 + (TOP - 0.024) / 2, 0), this.M.black, st);
+      this._mesh(cyl(0.0068, 0.0068, 0.006, 20).translate(s * PX, TOP + 0.003, 0), this.M.chrome, st);
+    }
+    // il righello sulla colonnina di destra: lo zero all'altezza dell'ago, i centimetri sopra e sotto
+    const RH = 0.15, tex = canvasTexture(128, 1024, (c) => {
+      c.fillStyle = '#f2ead6'; c.fillRect(0, 0, 128, 1024); c.fillStyle = '#1d2026'; c.font = `600 34px ${MONO}`; c.textAlign = 'left'; c.textBaseline = 'middle';
+      for (let mm = -70; mm <= 70; mm++) { const y = 512 - (mm * 1024) / (RH * 1000), w = mm % 10 === 0 ? 46 : mm % 5 === 0 ? 32 : 18; c.fillRect(0, y - 1.5, w, 3); if (mm % 10 === 0) c.fillText(String(Math.abs(mm / 10)), 60, y + 2); }
+    }, { aniso: 8 });
+    const ruler = this._mesh(new THREE.BoxGeometry(0.014, RH, 0.0015), [this.M.panel, this.M.panel, this.M.panel, this.M.panel, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }), this.M.panel], st, false);
+    ruler.position.set(PX - 0.0115, NY, 0.0135);
+    for (const dy of [-RH / 2 + 0.003, RH / 2 - 0.003]) this._bar(V3(PX, NY + dy, 0.004), V3(PX, NY + dy, 0.0128), 0.0012, this.M.chrome, st);
+    // il carrello: il filo di rame e i due morsetti, all'altezza del filo
+    const car = this.oCar = new THREE.Group(); st.add(car);
+    this.oWire = this._mesh(cyl(0.0013, 0.0013, 2 * O.half + 0.016, 16).rotateZ(Math.PI / 2), this.M.copper, car);
+    this.oT = [];
+    for (const s of [-1, 1]) {
+      this._mesh(new RoundedBoxGeometry(0.026, 0.018, 0.022, 2, 0.003).translate(s * PX, 0, 0), this.M.black, car);
+      this._mesh(cyl(0.0022, 0.0022, 0.012, 12).rotateZ(Math.PI / 2).translate(s * (PX + 0.018), 0, 0), this.M.chrome, car);
+      this._mesh(cyl(0.0055, 0.0055, 0.005, 20).rotateZ(Math.PI / 2).translate(s * (PX + 0.026), 0, 0), this.M.chrome, car);
+      this._mesh(new RoundedBoxGeometry(0.014, 0.006, 0.01, 2, 0.002).translate(s * (PX - 0.016), 0, 0), this.M.brass, car);
+      this.oT.push(this._socket(car, V3(s * (PX - 0.004), 0.009, 0), V3(0, 1, 0), s < 0 ? this.M.red : this.M.black));
+    }
+    // le linee del campo del filo: cerchi attorno al filo, con le punte nel verso del campo
+    const rings = this.oRings = new THREE.Group(); car.add(rings);
+    const pos = [], RS = [0.01, 0.016, 0.022], XS = [-0.105, -0.07, 0.07, 0.105], N = 48;
+    const headGeo = new THREE.ConeGeometry(0.0013, 0.0042, 12).rotateX(Math.PI / 2), headMat = new THREE.MeshBasicMaterial({ color: '#2a56b8' });
+    for (const x of XS) for (const r of RS) {
+      for (let i = 0; i < N; i++) { const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2; pos.push(x, r * Math.cos(a0), r * Math.sin(a0), x, r * Math.cos(a1), r * Math.sin(a1)); }
+      // con la corrente lungo +x il campo in cima va verso +z, in fondo verso −z
+      for (const sy of [1, -1]) { const h = new THREE.Mesh(headGeo, headMat); h.position.set(x, sy * r, 0); if (sy < 0) h.rotation.y = Math.PI; h.userData.noAO = true; h.userData.noOutline = true; rings.add(h); }
+    }
+    const lines = new LineSegments2(new LineSegmentsGeometry().setPositions(pos), new LineMaterial({ color: '#2a56b8', linewidth: 1.6, transparent: true, opacity: 0.85 }));
+    lines.frustumCulled = false; lines.userData.noOutline = true; rings.add(lines);
+    rings.visible = false;
+  }
+  /** h: distanza filo–ago (m); above: il filo sopra l'ago; dir 'ns'|'eo'; psi: l'ago; sgn: verso della corrente; rings. */
+  setOersted(h, above, dir, psi, sgn, rings) {
+    this.oCar.position.y = OERSTED.needleY + (above ? h : -h);
+    this.oStand.rotation.y = dir === 'ns' ? 0 : -Math.PI / 2;
+    this.needle.rotation.y = psi;
+    this.oRings.visible = rings && sgn !== 0;
+    this.oRings.rotation.y = sgn < 0 ? Math.PI : 0;
+  }
+
   // ───────────────────────────── frecce I, B, F ─────────────────────────────
   _arrow(color) {
     const a = new Arrow(V3(0, 1, 0), V3(0, 0, 0), 0.05, color, 0.012);
@@ -223,7 +323,7 @@ export class Rig {
     a.visible = false; this.group.add(a);
     return a;
   }
-  _buildArrows() { this.arrows = { I: this._arrow('#e2a400'), B: this._arrow('#2a56b8'), F: this._arrow('#d2402a'), I2: this._arrow('#e2a400'), F2: this._arrow('#d2402a'), B2: this._arrow('#2a56b8') }; }
+  _buildArrows() { this.arrows = { I: this._arrow('#e2a400'), B: this._arrow('#2a56b8'), F: this._arrow('#d2402a'), I2: this._arrow('#e2a400'), F2: this._arrow('#d2402a'), B2: this._arrow('#2a56b8'), BT: this._arrow('#1f9e6e') }; }
   /** Freccia a da p lungo d (vettore: la lunghezza è la sua norma). */
   setArrow(a, show, p, d) {
     const L = d ? d.length() : 0;
@@ -284,12 +384,13 @@ export class Rig {
     this.knobI.rotation.z = 2.3 - (Iset / Imax) * 4.6;
   }
   /** Un cavo con le spine a banana fra a e b ({p, d}); stack: spine già infilate lì. */
-  cable(a, b, color, side = 1, stackA = 0, stackB = 0, sag = true) {
+  cable(a, b, color, side = 1, stackA = 0, stackB = 0, sag = true, via = null) {
     const R = 0.0026, pa = a.p.clone().addScaledVector(a.d, 0.021 * stackA), pb = b.p.clone().addScaledVector(b.d, 0.021 * stackB);
     const a1 = pa.clone().addScaledVector(a.d, 0.026), b1 = pb.clone().addScaledVector(b.d, 0.026);
     const span = V3(b1.x - a1.x, 0, b1.z - a1.z), len = span.length(), nrm = V3(-span.z, 0, span.x).normalize();
     let pts;
-    if (sag) {
+    if (via) pts = [pa, a1, ...via, b1, pb];
+    else if (sag) {
       const mid = a1.clone().lerp(b1, 0.5).addScaledVector(nrm, side * Math.min(0.08, 0.15 * len)); mid.y = R;
       const bend = (p1, toward) => { const h = V3(toward.x - p1.x, 0, toward.z - p1.z), L = h.length(); return p1.clone().addScaledVector(h, Math.min(0.04, 0.3 * L) / Math.max(1e-6, L)).setY(Math.max(R, p1.y * 0.7)); };
       const ba = bend(a1, mid), bb = bend(b1, mid), qa = ba.clone().lerp(mid, 0.5).setY(R), qb = bb.clone().lerp(mid, 0.5).setY(R);
@@ -307,13 +408,28 @@ export class Rig {
       plug.position.copy(p); plug.quaternion.setFromUnitVectors(V3(0, 1, 0), d);
     }
   }
-  /** Sistema l'esperienza e i cavi: exp 'faraday'|'ampere', rev (cavi scambiati all'alimentatore), mode 'opp'|'same'. */
+  /** Sistema l'esperienza e i cavi: exp 'faraday'|'ampere'|'oersted', rev (cavi scambiati all'alimentatore), mode 'opp'|'same'. */
   wire(exp, rev, mode) {
-    this.faraday.visible = exp === 'faraday'; this.ampere.visible = exp === 'ampere';
+    this.faraday.visible = exp === 'faraday'; this.ampere.visible = exp === 'ampere'; this.oersted.visible = exp === 'oersted';
     for (const m of [...this.cables.children]) { this.cables.remove(m); m.geometry.dispose(); }
     this.group.updateMatrixWorld(true);
     const w = (t, obj) => ({ p: t.p.clone().applyMatrix4(obj.matrixWorld), d: t.d.clone().transformDirection(obj.matrixWorld) });
     const plus = w(this.supTerm[rev ? 'minus' : 'plus'], this.supply), minus = w(this.supTerm[rev ? 'plus' : 'minus'], this.supply);
+    if (exp === 'oersted') {
+      // dai morsetti il cavo scende fuori dalla base e gira sul tavolo attorno a essa, dalla parte di dietro
+      for (const [k, sup, col] of [[0, plus, 'red'], [1, minus, 'black']]) {
+        const t = w(this.oT[k], this.oCar), c = t.p, o = V3(c.x, 0, c.z).normalize(), R = 0.0026, Rr = 0.21;
+        const ang = (v) => Math.atan2(v.z, v.x), a0 = ang(o), a1 = ang(sup.p);
+        let d = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
+        const front = Math.PI / 2, rel = Math.atan2(Math.sin(front - a0), Math.cos(front - a0));
+        if (rel !== 0 && Math.sign(rel) === Math.sign(d) && Math.abs(rel) < Math.abs(d)) d -= Math.sign(d) * 2 * Math.PI;
+        const via = [c.clone().addScaledVector(o, 0.03).setY(c.y + 0.03), c.clone().addScaledVector(o, 0.055).setY(c.y * 0.55 + 0.01), V3(o.x * 0.19, 0.022, o.z * 0.19), V3(o.x * Rr, R, o.z * Rr)];
+        const n = Math.max(1, Math.ceil(Math.abs(d) / 0.35));
+        for (let i = 1; i <= n; i++) { const a = a0 + (d * i) / n; via.push(V3(Math.cos(a) * Rr, R, Math.sin(a) * Rr)); }
+        this.cable(t, sup, col, 1, 0, 0, true, via);
+      }
+      return;
+    }
     if (exp === 'faraday') {
       this.cable(plus, w(this.fT[0], this.faraday), 'red', 1);
       this.cable(w(this.fT[1], this.faraday), minus, 'black', -1);
@@ -333,6 +449,10 @@ export class Rig {
     }
   }
   anchors(exp) {
+    if (exp === 'oersted') {
+      this.group.updateMatrixWorld(true);
+      return { wire: V3(-0.1, 0.004, 0).applyMatrix4(this.oCar.matrixWorld), compass: V3(0, OERSTED.P + 0.016, -0.03), ruler: V3(0.15, OERSTED.needleY + 0.075, 0).applyMatrix4(this.oStand.matrixWorld), supply: V3(SUPPLY_AT[0], 0.14, SUPPLY_AT[1]) };
+    }
     return exp === 'faraday'
       ? { app: V3(-SWING.half - 0.025, SWING.pivotY + 0.06, 0), magnet: V3(0, ROD_Y + MAGNET.gap / 2 + MAGNET.arm + 0.02, -0.04), prot: V3(SWING.half + 0.012, SWING.pivotY - 0.18, 0), supply: V3(SUPPLY_AT[0], 0.14, SUPPLY_AT[1]) }
       : { app: V3(0, STRIPS.top + 0.06, -0.03), strips: V3(-STRIPS.d0 / 2 - 0.01, MID_Y + 0.12, 0), ruler: V3(0.05, MID_Y - 0.012, -0.012), supply: V3(SUPPLY_AT[0], 0.14, SUPPLY_AT[1]) };

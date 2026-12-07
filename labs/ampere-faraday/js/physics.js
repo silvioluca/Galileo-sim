@@ -81,3 +81,35 @@ export function stripsEquilibrium(Ip, mode) {
   for (let k = 0; k < 400; k++) sim.step(0.02, Ip, mode);
   return sim.stuck ? S.dmin : sim.gap();
 }
+
+// ─────────────────────── Ørsted: il filo sopra l'ago ───────────────────────
+// Copenaghen (1820): un filo percorso da corrente, teso lungo il meridiano sopra un ago magnetico, lo fa deviare; sotto
+// l'ago lo fa deviare dall'altra parte. Qui il nord è lungo +x (l'est lungo +z). Il campo del filo all'ago è quello di
+// un tratto rettilineo lungo 2·half: B = μ0 I / (4π h) · 2 half / √(half² + h²), perpendicolare al filo e alla distanza;
+// si somma alla componente orizzontale del campo terrestre. L'ago è un pendolo di torsione: J ψ'' = (m × B)·y − attrito,
+// con il periodo delle piccole oscillazioni nel solo campo terrestre di 1,6 s.
+export const OERSTED = { BE: 22e-6, half: 0.13, P: 0.09, needleY: 0.0995, T0: 1.6, zeta: 0.2, hMin: 1.5, hMax: 6 };
+/** Il campo del filo all'ago (modulo, tesla), con la corrente I (A) e la distanza h (m). */
+export const wireB = (I, h) => (MU0 * I) / (4 * Math.PI * h) * (2 * OERSTED.half) / Math.hypot(OERSTED.half, h);
+/** Direzione del filo: 'ns' lungo il meridiano (la corrente positiva da sud a nord), 'eo' da ovest a est. */
+export const wireDir = (dir) => (dir === 'ns' ? [1, 0] : [0, 1]);
+/** Il campo del filo all'ago, componenti orizzontali [Bx (nord), Bz (est)]. above: il filo è sopra l'ago. */
+export function oerstedField(I, h, above, dir) {
+  const [ux, uz] = wireDir(dir), s = above ? -1 : 1, B = wireB(I, h);
+  return [-s * uz * B, s * ux * B];
+}
+export class Needle {
+  constructor() { this.psi = 0; this.w = 0; }
+  /** psi: rotazione attorno a y (l'ago punta lungo (cos ψ, 0, −sin ψ)); Bx, Bz: il campo orizzontale totale. */
+  step(dt, Bx, Bz) {
+    const O = OERSTED, w0 = (2 * Math.PI) / O.T0, K = (w0 * w0) / O.BE, c = 2 * O.zeta * w0;
+    const steps = Math.max(1, Math.ceil(dt / 0.002)), h = dt / steps;
+    for (let k = 0; k < steps; k++) {
+      const acc = K * (-Math.sin(this.psi) * Bx - Math.cos(this.psi) * Bz) - c * this.w;
+      this.w += acc * h; this.psi += this.w * h;
+    }
+    if (this.psi > Math.PI) this.psi -= 2 * Math.PI; else if (this.psi < -Math.PI) this.psi += 2 * Math.PI;
+  }
+  /** Deviazione dal nord, positiva verso est (radianti). */
+  get phi() { return -this.psi; }
+}

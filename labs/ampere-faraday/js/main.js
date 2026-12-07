@@ -1,20 +1,25 @@
-// main.js — Le esperienze di Ampère e di Faraday
+// main.js — Le esperienze di Ørsted, Ampère e Faraday
 import * as THREE from 'three';
 import { Stage } from '../../../shared/js/stage.js';
 import { Tags } from '../../../shared/js/tags.js';
 import { expandablePlot } from '../../../shared/js/plotview.js';
-import { G, MU0, SWING, MAGNET, ROD_Y, STRIPS, Swing, Strips, swingForce, stripsEquilibrium } from './physics.js';
+import { G, MU0, SWING, MAGNET, ROD_Y, STRIPS, OERSTED, Swing, Strips, Needle, swingForce, stripsEquilibrium, oerstedField, wireB, wireDir } from './physics.js';
 import { Rig, MID_Y } from './rig.js';
 import { createUI, fmt } from './ui.js';
 
 const state = {
-  exp: 'faraday', on: true, I: 0, rev: false, nMag: 2, flip: false, Ia: 0, mode: 'opp',
-  vectors: true, lines: false, outline: false, labels: true, quality: 'low', plotKind: 'FI',
+  exp: 'faraday', on: true, I: 0, rev: false, nMag: 2, flip: false, Ia: 0, mode: 'opp', pos: 'above', h: 2, dir: 'ns',
+  vectors: true, lines: false, rings: false, outline: false, labels: true, quality: 'low', plotKind: 'FI',
 };
-const BASE = { exp: 'faraday', on: true, I: 0, rev: false, nMag: 2, flip: false, Ia: 0, mode: 'opp', vectors: true, lines: false, plotKind: 'FI' };
+const BASE = { exp: 'faraday', on: true, I: 0, rev: false, nMag: 2, flip: false, Ia: 0, mode: 'opp', pos: 'above', h: 2, dir: 'ns', vectors: true, lines: false, rings: false, plotKind: 'FI' };
 const steps = (key, list, w = 3.5) => list.flatMap((v) => [{ sweep: { key, to: v, dur: 0.6 } }, { wait: w }, { note: true }]);
 // esperimenti classici: [id, testo, descrizione, impostazioni, passi, inquadratura]
 const PRESETS = [
+  ['oersted', 'L\'esperienza di Ørsted', 'Copenaghen, 1820: un filo teso lungo il meridiano, sopra l\'ago di una bussola. Passa la corrente e l\'ago gira, quasi di traverso al filo; invertendo la corrente gira dall\'altra parte', { exp: 'oersted', h: 2 }, [{ wait: 1.5 }, { sweep: { key: 'I', to: 6, dur: 0.5 } }, { wait: 5 }, { set: { rev: true } }, { wait: 5 }], 'overview'],
+  ['under', 'Sopra e sotto l\'ago', 'Con la stessa corrente, il filo prima sopra l\'ago e poi sotto: l\'ago gira dall\'altra parte. Il campo gira attorno al filo, come mostrano i cerchi', { exp: 'oersted', I: 6, h: 2, rings: true }, [{ wait: 5 }, { set: { pos: 'below' } }, { wait: 5 }], 'overview'],
+  ['tanI', 'L\'angolo e la corrente', 'Il filo a 4 cm sopra l\'ago; si aumenta la corrente un passo alla volta e si legge il quadrante: tan φ cresce in proporzione alla corrente, perché il campo del filo è proporzionale a I', { exp: 'oersted', h: 4, plotKind: 'tanI' }, steps('I', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 4.5), 'top'],
+  ['dist', 'Il campo e la distanza', 'Corrente di 8 A; il filo si alza sopra l\'ago un passo alla volta. Dall\'angolo si ricava il campo del filo, cioè il campo terrestre per tan φ: raddoppiando la distanza si dimezza', { exp: 'oersted', I: 8, h: 1.5, plotKind: 'Bd' }, steps('h', [1.5, 2, 3, 4, 5, 6], 5.5), 'overview'],
+  ['eo', 'Il filo da ovest a est', 'Il filo di traverso al meridiano: all\'ago il suo campo è lungo l\'ago stesso. In un verso rinforza il campo terrestre e l\'ago resta fermo; nell\'altro gli si oppone e, se è più forte, l\'ago si capovolge', { exp: 'oersted', dir: 'eo', h: 2 }, [{ wait: 1.5 }, { sweep: { key: 'I', to: 4, dur: 0.5 } }, { wait: 4 }, { set: { rev: true } }, { wait: 6 }], 'top'],
   ['swing', 'L\'altalena di Faraday', 'Londra, 1821: un magnete spinge un filo percorso da corrente. Accesa la corrente, l\'altalena si sposta fra i poli; invertendo la corrente si sposta dall\'altra parte', { exp: 'faraday', nMag: 3 }, [{ wait: 1.5 }, { sweep: { key: 'I', to: 8, dur: 0.5 } }, { wait: 4 }, { set: { rev: true } }, { wait: 4 }], 'overview'],
   ['rule', 'La regola della mano destra', 'F = I L × B: la forza è perpendicolare sia al filo sia al campo. Capovolgendo i magneti il campo si inverte, e con lui la forza', { exp: 'faraday', nMag: 3, I: 8, vectors: true }, [{ wait: 4 }, { set: { flip: true } }, { wait: 4 }], 'close'],
   ['FI', 'La forza e la corrente', 'Due magneti; si aumenta la corrente un passo alla volta e si legge l\'angolo sul goniometro: F = mg tan θ cresce in proporzione alla corrente', { exp: 'faraday', nMag: 2, plotKind: 'FI' }, steps('I', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), 'side'],
@@ -24,7 +29,11 @@ const PRESETS = [
   ['field', 'Il campo delle due correnti', 'Sul foglio a metà altezza le linee di campo: con versi opposti si addensano fra le strisce e le spingono via; con lo stesso verso girano attorno a tutte e due e le tengono insieme', { exp: 'ampere', mode: 'opp', Ia: 25, lines: true }, [{ wait: 4 }, { set: { mode: 'same', Ia: 12 } }, { wait: 4 }], 'close'],
   ['gap', 'La distanza e la corrente', 'Strisce in serie: a ogni passo di corrente si legge sul righello la distanza a metà altezza. La forza per metro, μ0 I² / 2πd, la contrasta la tensione delle strisce', { exp: 'ampere', mode: 'opp', plotKind: 'gap' }, steps('Ia', [5, 10, 15, 20, 25, 30, 35, 40], 2.5), 'side'],
 ];
-const VIEWS = () => (state.exp === 'faraday' ? [['overview', 'Panoramica'], ['side', 'Il goniometro'], ['close', 'Fra i poli']] : [['overview', 'Panoramica'], ['side', 'Le strisce'], ['close', 'Il campo a metà altezza']]);
+const VIEWS = () => ({
+  faraday: [['overview', 'Panoramica'], ['side', 'Il goniometro'], ['close', 'Fra i poli']],
+  ampere: [['overview', 'Panoramica'], ['side', 'Le strisce'], ['close', 'Il campo a metà altezza']],
+  oersted: [['overview', 'Panoramica'], ['top', 'La bussola dall\'alto'], ['side', 'Il righello']],
+}[state.exp]);
 
 async function boot() {
   try {
@@ -42,17 +51,24 @@ async function boot() {
   const rig = new Rig();
   scene.add(rig.group);
   const tags = new Tags(document.getElementById('labels'));
-  const swing = new Swing(), strips = new Strips();
-  let paused = false, seq = null, pendingView = null, records = [], plotDirty = true, sliceGap = -1, sliceMode = '', A = null;
-  const isF = () => state.exp === 'faraday';
+  const swing = new Swing(), strips = new Strips(), needle = new Needle();
+  let paused = false, seq = null, pendingView = null, records = [], plotDirty = true, sliceGap = -1, sliceMode = '', A = null, oKey = '';
+  const isF = () => state.exp === 'faraday', isA = () => state.exp === 'ampere', isO = () => state.exp === 'oersted';
   const Icur = () => (state.on ? state.I * (state.rev ? -1 : 1) : 0);           // corrente nell'altalena (lungo x)
   const Isup = () => (state.on ? state.Ia : 0);
   const Ip = () => (state.mode === 'opp' ? Isup() : Isup() / 2);                 // corrente in ciascuna striscia
   const thDeg = () => (swing.th * 180) / Math.PI;
   const shownTh = () => Math.round(thDeg() * 10) / 10;                          // il goniometro si legge al decimo di grado
   const shownGap = () => Math.round(strips.gap() * 2000) / 2;                    // il righello al mezzo millimetro (mm)
+  const phiDeg = () => (needle.phi * 180) / Math.PI;
+  const shownPhi = () => Math.round(phiDeg() * 2) / 2;                          // il quadrante al mezzo grado
+  const hM = () => state.h / 100;
+  const oField = () => oerstedField(Icur(), hM(), state.pos === 'above', state.dir);
+  const oPoseKey = () => [state.exp, state.pos, state.dir, state.h.toFixed(3), state.rev].join();
 
   function setup() {
+    oKey = oPoseKey();
+    rig.setOersted(hM(), state.pos === 'above', state.dir, needle.psi, Math.sign(Icur()), state.rings);
     rig.wire(state.exp, state.rev, state.mode);
     A = rig.anchors(state.exp);
     sliceGap = -1;
@@ -79,7 +95,8 @@ async function boot() {
     if (seq && seq.i >= seq.list.length) seq = null;
   }
   function note() {
-    if (isF()) records.push({ exp: 'faraday', I: Icur(), n: state.nMag, flip: state.flip, th: shownTh() });
+    if (isO()) records.push({ exp: 'oersted', I: Icur(), h: state.h, above: state.pos === 'above', dir: state.dir, phi: shownPhi() });
+    else if (isF()) records.push({ exp: 'faraday', I: Icur(), n: state.nMag, flip: state.flip, th: shownTh() });
     else records.push({ exp: 'ampere', Is: Isup(), Ip: Ip(), mode: state.mode, d: shownGap(), stuck: strips.stuck });
     plotDirty = true;
   }
@@ -89,6 +106,7 @@ async function boot() {
     presets: PRESETS, views: VIEWS,
     text: {
       I: () => `${fmt.num(state.I, 2)} A`,
+      h: () => `${fmt.num(state.h, 1)} cm`,
       Ia: () => `${fmt.num(state.Ia, 1)} A <small>· ${fmt.num(state.mode === 'opp' ? state.Ia : state.Ia / 2, 1)} A per striscia</small>`,
     },
   }, (k, arg) => {
@@ -96,7 +114,7 @@ async function boot() {
       case 'preset': {
         const p = PRESETS.find((x) => x[0] === arg);
         Object.assign(state, BASE, p[3]);
-        records = []; paused = false; swing.th = swing.w = 0; strips.reset();
+        records = []; paused = false; swing.th = swing.w = 0; strips.reset(); needle.psi = needle.w = 0;
         ui.refresh(); ui.sync(); setup();
         seq = { list: p[4], i: 0, started: false };
         pendingView = p[5];
@@ -112,6 +130,7 @@ async function boot() {
       case 'plotKind': ui.sync(); plotDirty = true; break;
       case 'exp': seq = null; ui.sync(); setup(); setView('overview'); break;
       case 'rev': case 'mode': seq = null; ui.refresh(); setup(); break;
+      case 'pos': case 'dir': case 'h': seq = null; ui.refresh(); plotDirty = true; break;
       case 'I': case 'Ia': case 'on': case 'nMag': case 'flip': seq = null; ui.refresh(); plotDirty = true; break;
       default: break;
     }
@@ -122,8 +141,10 @@ async function boot() {
   tags.add('L\'altalena', '', (o) => o.copy(A.app), isF);
   tags.add('Magneti a U', 'floor', (o) => o.copy(A.magnet), isF);
   tags.add('Goniometro', 'floor alt', (o) => o.copy(A.prot), isF);
-  tags.add('Strisce di alluminio', '', (o) => o.copy(A.strips), () => !isF());
+  tags.add('Strisce di alluminio', '', (o) => o.copy(A.strips), isA);
   tags.add('Righello', 'floor alt', (o) => o.copy(A.ruler), () => !isF());
+  tags.add('Filo di rame', '', (o) => o.copy(A.wire), isO);
+  tags.add('Bussola', 'floor', (o) => o.copy(A.compass), isO);
 
   // ───────────────────────── inquadrature ─────────────────────────
   const DEG = Math.PI / 180;
@@ -158,6 +179,12 @@ async function boot() {
   }
   const box = (x0, y0, z0, x1, y1, z1) => { const o = []; for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) o.push(V(x, y, z)); return o; };
   function viewPose(id) {
+    if (isO()) {
+      const P = OERSTED.P, NY = OERSTED.needleY;
+      if (id === 'top') return fitPose(V(-0.3, 1, 0.0001).normalize(), box(-0.048, P, -0.048, 0.048, P + 0.016, 0.048));
+      if (id === 'side') return state.dir === 'ns' ? fitPose(V(0.12, 0.1, 1).normalize(), box(-0.06, NY - 0.075, -0.02, 0.17, NY + 0.075, 0.02)) : fitPose(V(-1, 0.1, 0.12).normalize(), box(-0.02, NY - 0.075, -0.06, 0.02, NY + 0.075, 0.17));
+      return fitPose(V(0.3, 0.5, 1).normalize(), box(-0.52, 0, -0.17, 0.19, 0.2, 0.17));
+    }
     if (isF()) {
       if (id === 'side') return fitPose(V(1, 0.1, 0.0001).normalize(), box(0.11, 0.12, -0.18, 0.13, SWING.pivotY + 0.02, 0.18));
       if (id === 'close') return fitPose(V(0.45, 0.5, 1).normalize(), box(-0.1, ROD_Y - 0.04, -0.07, 0.1, ROD_Y + 0.04, 0.06));
@@ -185,7 +212,7 @@ async function boot() {
     else if (k === 'f') document.getElementById('fullscreen').click();
     else if (k === 'arrowleft' || k === 'arrowright') {
       e.preventDefault(); seq = null; const d = k === 'arrowright' ? 1 : -1;
-      if (isF()) { state.I = Math.max(0, Math.min(10, Math.round((state.I + d * (e.shiftKey ? 0.1 : 0.5)) * 100) / 100)); ui.refresh('I'); }
+      if (!isA()) { state.I = Math.max(0, Math.min(10, Math.round((state.I + d * (e.shiftKey ? 0.1 : 0.5)) * 100) / 100)); ui.refresh('I'); }
       else { state.Ia = Math.max(0, Math.min(40, Math.round((state.Ia + d * (e.shiftKey ? 0.2 : 1)) * 10) / 10)); ui.refresh('Ia'); }
       plotDirty = true;
     } else if (k >= '1' && k <= '3') setView(VIEWS()[Number(k) - 1][0]);
@@ -202,8 +229,32 @@ async function boot() {
   function drawPlot() {
     plotDirty = false;
     const ring = (x, y) => ({ x, y, color: 'rgba(0,0,0,0)', r: 9, ring: '#15181c' });
-    const mg = SWING.m * G;
-    if (state.plotKind === 'FI') {
+    const mg = SWING.m * G, BE = OERSTED.BE;
+    if (state.plotKind === 'tanI' || state.plotKind === 'Bd') {
+      const recs = records.filter((r) => r.exp === 'oersted' && r.dir === 'ns' && Math.abs(r.phi) < 89);
+      const tanOf = (deg) => Math.tan((Math.abs(deg) * Math.PI) / 180);
+      const live = state.dir === 'ns' && Math.abs(phiDeg()) < 89 ? tanOf(shownPhi()) : NaN;
+      const col = (r) => (r.above ? '#e8452c' : '#2c67dc');
+      if (state.plotKind === 'tanI') {
+        const k = wireB(1, hM()) / BE, pts = recs.map((r) => ({ x: Math.abs(r.I), y: tanOf(r.phi), color: col(r), r: 6 }));
+        const Y1 = Math.max(0.5, Math.min(12, k * 10.5), ...pts.map((p) => p.y)) * 1.1;
+        ui.drawPlot({
+          series: [{ x: [0, 10.5], y: [0, k * 10.5], color: '#9aa1ab', width: 2, dash: [7, 6] }],
+          points: pts.concat(isFinite(live) ? [ring(Math.abs(Icur()), live)] : []), X0: 0, X1: 10.5, Y0: 0, Y1, xLabel: 'corrente I (A)', yLabel: 'tan φ',
+          legend: [['filo sopra', '#e8452c'], ['sotto', '#2c67dc'], [`B/B_T, d = ${fmt.num(state.h, 1)} cm`, '#9aa1ab']],
+        });
+      } else {
+        const I = Math.max(Math.abs(Icur()), 0.5), xs = [], ys = [];
+        for (let i = 0; i <= 60; i++) { const h = 1.1 + (i / 60) * 5.4; xs.push(h); ys.push(wireB(I, h / 100) * 1e6); }
+        const pts = recs.map((r) => ({ x: r.h, y: BE * tanOf(r.phi) * 1e6, color: col(r), r: 6 }));
+        const Y1 = Math.min(400, Math.max(40, ...ys, ...pts.map((p) => p.y))) * 1.08;
+        ui.drawPlot({
+          series: [{ x: xs, y: ys, color: '#9aa1ab', width: 2, dash: [7, 6] }],
+          points: pts.concat(isFinite(live) ? [ring(state.h, BE * live * 1e6)] : []), X0: 0, X1: 6.5, Y0: 0, Y1, xLabel: 'distanza filo–ago d (cm)', yLabel: 'B = B_T tan φ (μT)',
+          legend: [['filo sopra', '#e8452c'], ['sotto', '#2c67dc'], [`μ0 I / 2πd, I = ${fmt.num(I, 1)} A`, '#9aa1ab']],
+        });
+      }
+    } else if (state.plotKind === 'FI') {
       const recs = records.filter((r) => r.exp === 'faraday'), L = state.nMag * MAGNET.a;
       const pts = recs.map((r) => ({ x: Math.abs(r.I), y: mg * Math.tan((Math.abs(r.th) * Math.PI) / 180) * 1000, color: ['#2c67dc', '#e8452c', '#1f9e6e'][r.n - 1], r: 6 }));
       const Y1 = Math.max(20, MAGNET.B0 * 10 * L * 1000, ...pts.map((p) => p.y)) * 1.1;
@@ -247,7 +298,23 @@ async function boot() {
   // ───────────────────────── misure ─────────────────────────
   function hud() {
     ui.setPause(paused ? 'Riprendi' : 'Pausa');
-    if (isF()) {
+    if (isO()) {
+      const I = Icur(), ph = shownPhi(), [Bn, Be] = oField(), Bw = Math.hypot(Bn, Be), BE = OERSTED.BE, ns = state.dir === 'ns';
+      const moving = Math.abs(needle.w) > 0.02, side = Math.abs(ph) < 0.4 ? '' : Math.abs(ph) > 175 ? 'verso sud' : ph > 0 ? 'verso est' : 'verso ovest';
+      ui.setStatus(paused ? 'in pausa' : moving ? 'oscilla' : Math.abs(ph) >= 0.5 ? 'deviato' : 'verso nord', !paused && moving);
+      ui.setClock(`${fmt.num(Math.abs(ph), 1)}° <small>${side}</small>`);
+      ui.setSide(ns ? `tan φ = ${Math.abs(ph) < 89 ? fmt.num(Math.tan((Math.abs(ph) * Math.PI) / 180), 3) : '—'}` : 'filo di traverso al meridiano', `B filo = ${fmt.num(Bw * 1e6, 1)} μT`);
+      ui.drawOersted({ phi: needle.phi, I, h: hM(), above: state.pos === 'above', dir: state.dir, Bw: [Bn, Be], BE });
+      const Bm = ns && Math.abs(ph) >= 0.5 && Math.abs(ph) < 89 ? BE * Math.tan((Math.abs(ph) * Math.PI) / 180) : NaN;
+      ui.setMetrics([
+        { k: 'Corrente', v: `${fmt.num(I, 2).replace('-', '−')} <small>A</small>`, s: !state.on ? 'alimentatore spento' : ns ? (I >= 0 ? 'da sud a nord' : 'da nord a sud') : (I >= 0 ? 'da ovest a est' : 'da est a ovest') },
+        { k: 'Deviazione', v: `${fmt.num(Math.abs(ph), 1)}°`, s: side || 'l\'ago punta a nord' },
+        { k: 'Distanza', v: `${fmt.num(state.h, 1)} <small>cm</small>`, s: state.pos === 'above' ? 'filo sopra l\'ago' : 'filo sotto l\'ago' },
+        { k: 'Campo del filo', v: `${fmt.num(Bw * 1e6, 1)} <small>μT</small>`, s: 'μ0 I / 2πd, all\'ago' },
+        { k: 'Campo ricavato', v: isFinite(Bm) ? `${fmt.num(Bm * 1e6, 1)} <small>μT</small>` : '—', s: 'B<sub>T</sub> tan φ' },
+        { k: 'Campo terrestre', p: 2, v: `${fmt.num(BE * 1e6, 0)} <small>μT</small>`, s: 'orizzontale, a nord' },
+      ]);
+    } else if (isF()) {
       const I = Icur(), th = shownTh(), L = state.nMag * MAGNET.a, F = SWING.m * G * Math.tan(Math.abs(swing.th));
       const moving = Math.abs(swing.w) > 0.01;
       ui.setStatus(paused ? 'in pausa' : moving ? 'oscilla' : Math.abs(th) > 0.05 ? 'deviata' : 'ferma', !paused && moving);
@@ -288,18 +355,28 @@ async function boot() {
     const w = window.innerWidth, hh = window.innerHeight;
     if (!paused) {
       stepSeq(dt);
-      if (isF()) swing.step(dt, Icur(), state.nMag, state.flip); else strips.step(dt, Ip(), state.mode);
+      if (isO()) { const [Bn, Be] = oField(); needle.step(dt, OERSTED.BE + Bn, Be + 5e-8); }
+      else if (isF()) swing.step(dt, Icur(), state.nMag, state.flip); else strips.step(dt, Ip(), state.mode);
     }
+    if (isO() && oPoseKey() !== oKey) setup();
     if (pendingView) { setView(pendingView); pendingView = null; }
     const V3 = THREE.Vector3;
-    if (isF()) {
+    if (isO()) {
+      const I = Icur(), sg = Math.sign(I), [ux, uz] = wireDir(state.dir), [Bn, Be] = oField(), y = OERSTED.P + 0.021;
+      rig.setOersted(hM(), state.pos === 'above', state.dir, needle.psi, sg, state.rings);
+      const wy = rig.oCar.position.y, k = 900, cap = (v) => { const L = v.length(); return L > 0.075 ? v.multiplyScalar(0.075 / L) : v; };
+      rig.setArrow(rig.arrows.I, state.vectors && sg !== 0, new V3(-0.15 * sg * ux, wy + 0.008, -0.15 * sg * uz), new V3(0.07 * sg * ux, 0, 0.07 * sg * uz));
+      rig.setArrow(rig.arrows.B, state.vectors, new V3(0, y, 0), cap(new V3(Bn * k, 0, Be * k)));
+      rig.setArrow(rig.arrows.BT, state.vectors, new V3(0, y, 0), new V3(OERSTED.BE * k, 0, 0));
+      for (const a of ['F', 'I2', 'F2', 'B2']) rig.arrows[a].visible = false;
+    } else if (isF()) {
       rig.setFaraday(swing.th, state.nMag, state.flip);
       // le frecce: la corrente lungo il filo, il campo fra i poli, la forza
       const zc = SWING.l * Math.sin(swing.th), yc = SWING.pivotY - SWING.l * Math.cos(swing.th), I = Icur();
       rig.setArrow(rig.arrows.I, state.vectors, new V3(-0.04 * Math.sign(I || 1), yc + 0.009, zc), new V3(0.08 * Math.sign(I), 0, 0));
       rig.setArrow(rig.arrows.B, state.vectors, new V3(0, ROD_Y + (state.flip ? -0.011 : 0.011), -0.035), new V3(0, state.flip ? 0.022 : -0.022, 0));
       rig.setArrow(rig.arrows.F, state.vectors, new V3(0, yc, zc), new V3(0, 0, swing.F * 0.9));
-      for (const a of ['I2', 'F2', 'B2']) rig.arrows[a].visible = false;
+      for (const a of ['I2', 'F2', 'B2', 'BT']) rig.arrows[a].visible = false;
     } else {
       rig.setStrips(strips.u);
       const d = strips.gap(), I1 = Ip(), f = (MU0 * I1 * I1) / (2 * Math.PI * d), sgn = state.mode === 'opp' ? 1 : -1, yi = STRIPS.top - 0.08;
@@ -308,18 +385,19 @@ async function boot() {
       const fl = Math.min(0.05, f * 3);
       rig.setArrow(rig.arrows.F, state.vectors && I1 > 0.05, new V3(-d / 2 - 0.002 * sgn, MID_Y + 0.02, 0.012), new V3(-sgn * fl, 0, 0));
       rig.setArrow(rig.arrows.F2, state.vectors && I1 > 0.05, new V3(d / 2 + 0.002 * sgn, MID_Y + 0.02, 0.012), new V3(sgn * fl, 0, 0));
-      rig.arrows.B.visible = rig.arrows.B2.visible = false;
+      rig.arrows.B.visible = rig.arrows.B2.visible = rig.arrows.BT.visible = false;
       if (state.lines && (Math.abs(d - sliceGap) > 0.0004 || sliceMode !== state.mode)) { sliceGap = d; sliceMode = state.mode; rig.setSlice(true, d, state.mode === 'same'); }
       if (!state.lines) rig.setSlice(false);
     }
     supTimer += dt;
     if (supTimer > 0.3) {
       supTimer = 0;
-      if (isF()) rig.drawSupply({ V: Math.abs(Icur()) * 0.06, I: Math.abs(Icur()), on: state.on, Iset: state.I, Imax: 10 });
+      if (isO()) rig.drawSupply({ V: Math.abs(Icur()) * 0.04, I: Math.abs(Icur()), on: state.on, Iset: state.I, Imax: 10 });
+      else if (isF()) rig.drawSupply({ V: Math.abs(Icur()) * 0.06, I: Math.abs(Icur()), on: state.on, Iset: state.I, Imax: 10 });
       else rig.drawSupply({ V: Isup() * (state.mode === 'opp' ? 0.05 : 0.025), I: Isup(), on: state.on, Iset: state.Ia, Imax: 40 });
       plotDirty = true;
     }
-    stage.outlined = state.outline ? (isF() ? [rig.swing] : rig.strips) : [];
+    stage.outlined = state.outline ? (isO() ? [rig.needle] : isF() ? [rig.swing] : rig.strips) : [];
     stage.update(dt);
     tags.update(camera, w, hh, state.labels);
     stage.render();
@@ -338,7 +416,7 @@ async function boot() {
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => onResize()); ro.observe(document.getElementById('metrics')); ro.observe(document.getElementById('live')); }
   setView('overview', true);
   const plotView = expandablePlot(document.getElementById('plot'), { title: 'Grafico', tools: [document.getElementById('plot-kind')], redraw: () => drawPlot() });
-  window.lab = { state, ui, stage, rig, THREE, plotView, setView, swing, strips, records: () => records, seq: () => seq, swingForce };
+  window.lab = { state, ui, stage, rig, THREE, plotView, setView, swing, strips, needle, records: () => records, seq: () => seq, swingForce };
   requestAnimationFrame((t) => { last = t / 1000; frame(t); ui.boot(); });
 }
 
