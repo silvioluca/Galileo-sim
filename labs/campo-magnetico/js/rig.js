@@ -334,7 +334,7 @@ export class Rig {
     this.fieldLines = new LineSegments2(this.lineBuf.geometry(), this.lineMat);
     this.fieldLines.frustumCulled = false; this.fieldLines.userData.noOutline = true; this.fieldLines.renderOrder = 4;
     this.plateG.add(this.fieldLines);
-    this.arrows = new THREE.InstancedMesh(new THREE.ConeGeometry(0.0022, 0.0065, 10).rotateZ(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1f5fb0', toneMapped: false }), 1500);
+    this.arrows = new THREE.InstancedMesh(new THREE.ConeGeometry(0.0016, 0.006, 14).rotateZ(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1f5fb0', toneMapped: false }), 1500);
     this.arrows.count = 0; this.arrows.frustumCulled = false; this.arrows.userData.noAO = true; this.arrows.userData.noOutline = true;
     this.plateG.add(this.arrows);
     // le linee nello spazio, colorate dall'intensità del campo, con le frecce
@@ -342,7 +342,7 @@ export class Rig {
     this.l3 = new LineSegments2(this.l3Buf.geometry(), new LineMaterial({ vertexColors: true, linewidth: 0.0016, worldUnits: true, toneMapped: false }));
     this.l3.frustumCulled = false; this.l3.userData.noOutline = true; this.l3.visible = false;
     this.group.add(this.l3);
-    this.l3Arrows = new THREE.InstancedMesh(new THREE.ConeGeometry(0.003, 0.009, 12).rotateZ(-Math.PI / 2), new THREE.MeshBasicMaterial({ vertexColors: false, toneMapped: false }), 1200);
+    this.l3Arrows = new THREE.InstancedMesh(new THREE.ConeGeometry(0.0022, 0.0085, 14).rotateZ(-Math.PI / 2), new THREE.MeshBasicMaterial({ vertexColors: false, toneMapped: false }), 1200);
     this.l3Arrows.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(1200 * 3), 3);
     this.l3Arrows.count = 0; this.l3Arrows.frustumCulled = false; this.l3Arrows.userData.noAO = true; this.l3Arrows.userData.noOutline = true; this.l3Arrows.visible = false;
     this.group.add(this.l3Arrows);

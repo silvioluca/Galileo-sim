@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'elettrizzazione — Galileo Sim</title>
+<meta name="description" content="L'elettrizzazione in 3D: bacchette di vetro e di plastica strofinate con seta e lana, l'elettroscopio a foglie d'oro e quello di Kolbe, il contatto, l'induzione con il filo di terra, il pendolino elettrico e i pezzetti di carta attratti da un isolante carico.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: sul pavimento un pendolino elettrico, un elettroscopio a foglie d'oro in un vaso di vetro, un elettroscopio di Kolbe e una lavagnetta con pezzetti di carta; davanti due bacchette, un panno di seta e uno di lana, la presa di terra con il filo"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Elettricità · Elettrostatica</p>
+    <h1>L'<em>elettrizzazione</em></h1>
+    <p class="lede">Strofinate, una bacchetta di vetro e una di plastica attirano la carta e si respingono a vicenda. Con due elettroscopi si vede come la carica passa per contatto, si separa per induzione e perfino come un isolante scarico viene attratto.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Esperienza <span>01</span></h2>
+      <div data-ctl="exp"></div>
+      <p class="help" data-only="rub">Premi <b>Strofina</b>: il panno passa sulla metà della bacchetta e le strappa elettroni, o gliene cede. Poi avvicina la bacchetta a un elettroscopio senza toccarlo.</p>
+      <p class="help" data-only="contact" hidden>Strofina, poi <b>Tocca</b> la sfera: una parte della carica passa sull'elettroscopio e ci resta anche quando la bacchetta si allontana.</p>
+      <p class="help" data-only="induct" hidden>Avvicina la bacchetta carica senza toccare, collega a <b>Terra</b>, stacca la terra e solo dopo allontana la bacchetta: l'elettroscopio resta carico, con il segno opposto.</p>
+      <p class="help" data-only="polar" hidden>Il pendolino è un conduttore: le sue cariche libere si separano. La carta è un isolante: le sue molecole si deformano e si orientano. In tutti e due i casi la parte più vicina ha il segno opposto, e vince l'attrazione.</p>
+    </section>
+    <section class="sec">
+      <h2>La bacchetta e il panno <span>02</span></h2>
+      <div class="row" data-ctl="rod"></div>
+      <div class="row" data-ctl="cloth"></div>
+      <div class="row" data-ctl="strokes"></div>
+      <button class="btn small wide" id="clearRods" title="Si scaricano passandoci sopra una mano umida, o con l'alito">Scarica bacchette e panni</button>
+    </section>
+    <section class="sec">
+      <h2>Dove si avvicina <span>03</span></h2>
+      <div class="row" data-ctl="target"></div>
+      <div class="row" data-ctl="dist"></div>
+      <p class="help">Si può anche prendere la bacchetta e trascinarla con il mouse.</p>
+      <button class="btn small wide" id="hold" title="La bacchetta torna sulla rastrelliera, lontana dagli strumenti">Posa la bacchetta</button>
+      <div data-ctl="ground"></div>
+      <button class="btn small wide" id="clearScopes" title="Toccati con la mano, elettroscopi e pendolino si scaricano">Scarica gli elettroscopi</button>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>04</span></h2>
+      <div data-ctl="charges"></div>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Lo strofinio.</b> Due materiali diversi a contatto si scambiano elettroni: quello più in basso nella serie triboelettrica (vetro, capelli, nylon, lana, seta, carta, cotone, ambra, ebanite, PVC) li prende e diventa negativo. Il vetro strofinato con la seta resta positivo, la plastica strofinata con la lana negativa. La carica che il panno dà alla bacchetta, il panno la perde: il totale resta zero. A ogni passata la carica fa il 22 % della strada verso il massimo, che dipende da quanto sono lontani i due materiali nella serie e arriva a circa 60 nC: sulla bacchetta, circa un centomillesimo di coulomb per metro quadrato, poco meno di quanto basta a far scoccare scintille nell'aria.</p>
+      <p><b>La bacchetta è un isolante.</b> La carica resta dove è stata messa: sulla metà strofinata, divisa in dieci tratti. Un contatto porta via il 40 % della carica dei tratti vicini alla sfera, non di tutta la bacchetta; per caricare di più un elettroscopio si tocca più volte. Il campo di ogni tratto è quello esatto di un segmento carico. Il piano d'appoggio è un conduttore collegato a terra: ogni carica ha la sua immagine di segno opposto sotto il piano. Per questo una bacchetta posata sulla rastrelliera, vicina al piano, non agisce quasi più sugli strumenti.</p>
+      <p><b>Gli elettroscopi.</b> Sfera, asta e foglie (o lamina e ago) sono un unico conduttore, in due parti: la sfera con l'asta (2,2 pF) e le foglie (1 pF), oppure, nel Kolbe, la sfera (2 pF) e la lamina con l'ago (6 pF). La carica si divide in modo che il conduttore abbia ovunque lo stesso potenziale, tenendo conto del potenziale portato dalla bacchetta. Le foglie si aprono finché il peso bilancia la repulsione: tan θ · sin² θ cresce come il quadrato della carica sulle foglie, e 3,6 nC le aprono di circa 55°. Dentro il vaso di vetro le foglie sentono ancora un poco il campo esterno; la custodia di metallo del Kolbe lo ferma del tutto. Collegato a terra, il conduttore resta a potenziale zero: la carica che serve arriva dalla terra o ci se ne va.</p>
+      <p><b>La polarizzazione.</b> In un campo non uniforme un corpo scarico si polarizza ed è tirato verso il campo più forte con una forza che va come il gradiente di E². La pallina, di midollo di sambuco ricoperto di grafite, ha 7 mm di diametro e pesa 5 mg; essendo conduttrice, la sua polarizzabilità è 4πε₀a³. La carta, appena umida, si comporta quasi allo stesso modo, ma ogni pezzetto, di carta sottile, pesa poco più di un milligrammo. Un pezzetto si solleva quando la forza vince il peso, a un paio di centimetri da una bacchetta ben carica. La carta sta su un blocchetto di legno: appoggiata direttamente su un piano conduttore, dove il campo è quasi uniforme, non si solleverebbe. Toccata la bacchetta, la carta, appena umida, prende piano un po' di carica dello stesso segno e dopo qualche istante viene respinta. Il pendolino conduttore la prende subito: attirato, tocca e salta via.</p>
+      <p><b>Le perdite.</b> L'aria non isola perfettamente: le cariche si disperdono in un quarto d'ora circa, quelle sui panni un po' prima. Le scale sono quelle vere; i segni + e − sulla scena sono uno ogni qualche decimo di nanocoulomb, cioè ognuno vale miliardi di elettroni.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina</b> la bacchetta per spostarla, la scena per ruotare · <b>rotella</b> per lo zoom · <b>barra spaziatrice</b> strofina · <b>T</b> tocca · <b>P</b> pausa · <b>R</b> da capo</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le cariche">
+  <div class="bar top"><span><b id="live-title">Lo strofinio</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="310" aria-label="Le cariche in eccesso sulla bacchetta, sul panno e sugli elettroscopi"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="shutter-btn" id="go" title="Strofina la bacchetta con il panno (barra spaziatrice)"><i></i><span>Strofina</span></button>
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)">Pausa</button>
+      <button class="btn small" id="touch" title="La bacchetta tocca e torna dov'era (T)">Tocca</button>
+      <button class="btn small" id="earth" title="Collega a terra l'elettroscopio, o stacca il filo (E)">Terra</button>
+      <button class="btn small" id="reset" title="Tutto scarico, la carta al suo posto (R)">Da capo</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Strofino la bacchetta…<small>Galileo Sim · Elettricità</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

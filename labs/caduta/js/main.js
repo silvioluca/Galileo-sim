@@ -1,5 +1,6 @@
 // main.js — Il moto di caduta
 import * as THREE from 'three';
+import { Arrow } from '../../../shared/js/arrow.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { Stage } from '../../../shared/js/stage.js';
@@ -69,7 +70,7 @@ async function boot() {
       line.frustumCulled = false; line.userData.noAO = true; line.renderOrder = 5;
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.014, 0.022, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false, fog: false }));
       ring.userData.noAO = true; ring.renderOrder = 6;
-      const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.1, 0xffffff, 0.04, 0.025);
+      const arrow = new Arrow(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.1, 0xffffff, 0.04, 0.025);
       arrow.traverse((o) => { o.userData.noAO = true; if (o.material) { o.material.depthTest = false; o.material.transparent = true; } o.renderOrder = 7; });
       scene.add(line, ring, arrow);
       const f = { buf, line, ring, arrow, segT: [], used: false };

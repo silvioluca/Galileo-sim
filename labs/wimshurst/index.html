@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La macchina di Wimshurst — Galileo Sim</title>
+<meta name="description" content="La macchina di Wimshurst in 3D: due dischi che girano in versi opposti, i settori di alluminio che si caricano per induzione, i pettini che raccolgono la carica, le bottiglie di Leida e le scintille fra le sfere dello spinterometro.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: una macchina di Wimshurst su una base di legno, con due dischi trasparenti coperti di settori di alluminio, le barre con le spazzole, i pettini, due bottiglie di Leida e le due sfere d'ottone dello spinterometro"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Elettricità · Elettrostatica</p>
+    <h1>La macchina di <em>Wimshurst</em></h1>
+    <p class="lede">Due dischi girano in versi opposti. Ogni settore carico ne carica altri per induzione: la carica si moltiplica da sola, i pettini la raccolgono e fra le sfere scocca la scintilla.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>La manovella <span>01</span></h2>
+      <div data-ctl="motor"></div>
+      <div class="row" data-ctl="crank"></div>
+      <div data-ctl="dir"></div>
+      <p class="help">Una cinghia dritta e una incrociata fanno girare i due dischi in versi opposti, due volte e mezza più in fretta della manovella.</p>
+    </section>
+    <section class="sec">
+      <h2>I dischi <span>02</span></h2>
+      <div data-ctl="brushes"></div>
+      <div class="row" data-ctl="hum"></div>
+      <p class="help">Ogni barra collega due settori opposti dello stesso disco: davanti a un settore carico dell'altro disco, la barra lascia su di essi cariche uguali e opposte.</p>
+    </section>
+    <section class="sec">
+      <h2>Lo spinterometro <span>03</span></h2>
+      <div data-ctl="jars"></div>
+      <div class="row" data-ctl="gap"></div>
+      <button class="btn small wide" id="discharge" title="Le sfere si toccano e scaricano la macchina (S)">Fai toccare le sfere</button>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>04</span></h2>
+      <div data-ctl="charges"></div>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <div class="row" data-ctl="ambient"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>I dischi.</b> Due dischi di plexiglas di 33 cm, a poco più di un centimetro l'uno dall'altro, portano ciascuno 24 settori di alluminio. La manovella li fa girare in versi opposti, due volte e mezza più in fretta di lei. La simulazione segue la carica di ogni settore, uno per uno.</p>
+      <p><b>Le spazzole.</b> Su ogni disco una barra collega due settori diametralmente opposti, mentre passano. Se davanti a uno c'è un settore carico dell'altro disco, la barra porta sul primo la carica opposta e sul secondo una carica uguale: è l'induzione. Le barre dei due dischi sono inclinate di 90° fra loro, così ogni settore caricato da una barra va a indurre carica davanti all'altra. Ogni giro la carica cresce di un fattore: partendo da un residuo di pochi picocoulomb, in qualche secondo i settori arrivano a decine di nanocoulomb. Il limite è l'aria intorno ai bordi dei settori.</p>
+      <p><b>I pettini.</b> A destra e a sinistra due forchette di punte raccolgono la carica dei settori che passano: sopra arrivano settori carichi di un segno, sotto dell'altro, e ogni pettine prende sempre lo stesso segno. La corrente è di uno o due microampere.</p>
+      <p><b>Il verso.</b> Nel verso giusto ogni settore passa prima dalla spazzola, dove si carica, e poi dal pettine, dove cede la carica. Al contrario il pettine la porta via prima che possa indurne altra, e la macchina non si avvia. Il segno di ciascuna sfera dipende dal piccolo residuo di carica sui settori: per questo cambia a caso da un avvio all'altro.</p>
+      <p><b>Le bottiglie di Leida.</b> Ogni pettine è collegato all'armatura interna di una bottiglia (160 pF); la lamina in basso unisce le due armature esterne, così le bottiglie stanno in serie fra le sfere. La capacità fra le sfere passa da 6 a più di 80 pF: le scintille sono più rare, ma ognuna porta un'energia molte volte maggiore.</p>
+      <p><b>Le scintille.</b> Le due sfere (2,5 cm di diametro) sono conduttori: il campo sulla loro superficie si trova con il metodo delle immagini. La scintilla scocca quando quel campo supera quello a cui l'aria cede, circa 30 kV/cm con una correzione per la curvatura (formula di Peek), e quando la tensione basta a portare la scarica da una sfera all'altra, circa 10 kV per centimetro. Dopo la scintilla resta il 3% della tensione.</p>
+      <p><b>Le perdite.</b> Sopra i 47 kV le sfere perdono carica per effetto corona, che limita la macchina a circa 100 kV. L'aria umida rende appena conduttrici le superfici dei dischi: la carica dei settori si disperde prima di moltiplicarsi, e intorno all'80% di umidità la macchina non si avvia più.</p>
+      <p><b>I segni.</b> Un segno su ogni settore carico (due se è molto carico), sulle sfere uno ogni 7 kV, sulle bottiglie uno ogni 0,6 microcoulomb: dentro la carica del pettine, fuori quella opposta.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>barra spaziatrice</b> manovella · <b>S</b> scarica · <b>P</b> pausa · <b>R</b> da capo · <b>1–4</b> inquadrature</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="La macchina">
+  <div class="bar top"><span><b id="live-title">La macchina</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="310" aria-label="I dischi visti da davanti con la carica dei settori, le sfere dello spinterometro con la loro tensione, le correnti che entrano ed escono"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="shutter-btn" id="go" title="Gira o ferma la manovella (barra spaziatrice)"><i></i><span>Gira</span></button>
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)">Pausa</button>
+      <button class="btn small" id="act" title="Le sfere si toccano e scaricano la macchina (S)">Scarica</button>
+      <button class="btn small" id="reset" title="Dischi scarichi, manovella ferma (R)">Da capo</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Monto la macchina…<small>Galileo Sim · Elettricità</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

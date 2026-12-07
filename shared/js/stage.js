@@ -111,8 +111,10 @@ function buildFloor() {
   const mat = new THREE.MeshStandardMaterial({ color: '#e2e4e8', roughness: 0.93, metalness: 0 });
   // apertura rettangolare nel pavimento (x0, z0, x1, z1): vuota di serie
   const hole = { value: new THREE.Vector4(0, 0, 0, 0) };
+  // colore delle righe e intensità: di serie righe scure su fondo chiaro
+  const grid = { value: new THREE.Color(0, 0, 0) }, gain = { value: 1 };
   mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uHole = hole;
+    shader.uniforms.uHole = hole; shader.uniforms.uGrid = grid; shader.uniforms.uGridGain = gain;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vFloorPos;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvFloorPos = (modelMatrix * vec4(position, 1.0)).xyz;');
@@ -120,6 +122,8 @@ function buildFloor() {
       .replace('#include <common>', `#include <common>
         varying vec3 vFloorPos;
         uniform vec4 uHole;
+        uniform vec3 uGrid;
+        uniform float uGridGain;
         float gridLevel(vec2 p, float spacing) {
           vec2 q = p / spacing;
           vec2 fw = max(fwidth(q), vec2(1e-6));
@@ -133,14 +137,14 @@ function buildFloor() {
         {
           vec2 p = vFloorPos.xz;
           float g = 0.045 * gridLevel(p, 0.01) + 0.10 * gridLevel(p, 0.1) + 0.14 * gridLevel(p, 1.0);
-          diffuseColor.rgb *= 1.0 - min(g, 0.24);
+          diffuseColor.rgb = mix(diffuseColor.rgb, uGrid, min(g, 0.24) * uGridGain);
         }`);
   };
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), mat);
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   floor.name = 'pavimento';
-  floor.userData.hole = hole;
+  floor.userData.hole = hole; floor.userData.grid = grid; floor.userData.gridGain = gain;
   return floor;
 }
 
@@ -302,6 +306,9 @@ export class Stage {
     if (floor) this.floor.material.color.set(floor);
     this.setAmbient(this.ambient ?? 1);
   }
+
+  /** Colore delle righe della griglia e intensità (1 = come di serie): righe chiare per un pavimento scuro. */
+  setGrid(color, gain = 1) { this.floor.userData.grid.value.set(color); this.floor.userData.gridGain.value = gain; }
 
   /** Apre nel pavimento un'apertura rettangolare (coordinate di mondo), per esempio un pozzetto. */
   setFloorHole(x0, z0, x1, z1) { this.floor.userData.hole.value.set(x0, z0, x1, z1); }

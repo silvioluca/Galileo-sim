@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galileo Sim — laboratori di fisica interattivi</title>
-<meta name="description" content="Simulazioni fisiche 3D da esplorare nel browser, divise per branca della fisica: meccanica, fluidi, onde, ottica. Ogni laboratorio è un esperimento calcolato in tempo reale.">
+<meta name="description" content="Simulazioni fisiche 3D da esplorare nel browser, divise per branca della fisica: meccanica, fluidi, termodinamica, onde, ottica, elettricità e magnetismo. Ogni laboratorio è un esperimento calcolato in tempo reale.">
 <meta name="theme-color" content="#e9ebee">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <style>
@@ -34,7 +34,7 @@ h1 em { font-style: italic; font-weight: 320; }
 /* filtri per branca e scelta della vista */
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: clamp(26px, 4vw, 40px); }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.filters button { font: 500 13.5px var(--sans); color: var(--ink-2); background: rgba(255, 255, 255, 0.65); border: 1px solid var(--line); border-radius: 999px; padding: 8px 15px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.filters button { font: 500 13.5px var(--sans); color: var(--ink-2); background: rgba(255, 255, 255, 0.65); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background 0.2s, color 0.2s, border-color 0.2s; }
 .filters button:hover { border-color: rgba(18, 21, 26, 0.3); }
 .filters button i { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--mute); }
 .filters button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -112,10 +112,12 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
       <button type="button" data-f="tutti">Tutti <i></i></button>
       <button type="button" data-f="meccanica">Meccanica <i></i></button>
       <button type="button" data-f="fluidi">Fluidi <i></i></button>
+      <button type="button" data-f="termodinamica">Termodinamica <i></i></button>
       <button type="button" data-f="onde">Onde <i></i></button>
       <button type="button" data-f="ottica">Ottica <i></i></button>
       <button type="button" data-f="elettricita">Elettricità <i></i></button>
       <button type="button" data-f="magnetismo">Magnetismo <i></i></button>
+      <button type="button" data-f="astronomia">Astronomia <i></i></button>
     </div>
     <div class="views" role="group" aria-label="Disposizione dei laboratori">
       <button type="button" data-v="list" title="Elenco: schede grandi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="6" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6" rx="1.5"/></svg>Elenco</button>
@@ -164,6 +166,16 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
             <h2>Il <em>pendolo</em></h2>
             <p>Una sfera su un filo, di piombo o di sughero, oppure un'asta forata, un disco, un anello appesi a un perno. Conta i periodi con la fotocellula, misura g dalla lunghezza, guarda il periodo allungarsi alle grandi ampiezze e trova il pendolo semplice che batte insieme al corpo rigido.</p>
             <ul class="tags"><li>isocronismo</li><li>T = 2π·√(L/g)</li><li>pendolo fisico</li><li>centro di oscillazione</li><li>spazio delle fasi</li><li>piombo e sughero</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/brachistocrona/">
+          <figure><img src="./assets/lab-brachistocrona.jpg" alt="Quattro piste di tondini d'alluminio davanti a un pannello quadrettato, da A a B: una retta, un arco, una parabola e una cicloide rossa che scende più in basso dell'arrivo; sulla cicloide la pallina è la più avanti di tutte" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Curve di discesa</span>
+            <h2><em>Brachistocrona</em> e tautocrona</h2>
+            <p>Palline in gara su retta, arco di cerchio, parabola e cicloide: la strada più corta non è la più veloce. Modella la tua curva, o lascia che il computer trovi la migliore. Poi la conca dove si arriva sul fondo nello stesso tempo da ogni altezza, e il pendolo di Huygens, con un periodo che non dipende dall'ampiezza.</p>
+            <ul class="tags"><li>cicloide</li><li>tempo minimo</li><li>legge di Snell</li><li>isocronismo</li><li>pendolo di Huygens</li></ul>
             <span class="go"><i></i>Apri il laboratorio</span>
           </div>
         </a>
@@ -233,6 +245,16 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
             <span class="go"><i></i>Apri il laboratorio</span>
           </div>
         </a>
+        <a class="lab" href="./labs/stevino/">
+          <figure><img src="./assets/lab-stevino.jpg" alt="Una vasca cilindrica con uno strato d'olio sopra l'acqua salata e una capsula manometrica immersa, con le frecce blu della pressione tutt'intorno; un tubicino la collega a un manometro a U con l'acqua rossa a due altezze diverse" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Idrostatica</span>
+            <h2>La legge di <em>Stevino</em></h2>
+            <p>Cala una capsula manometrica in cinque liquidi, girala in ogni direzione e leggi la pressione sul tubo a U. Apri i rubinetti dei vasi comunicanti, misura una densità con due liquidi nel tubo a U, scopri perché poca acqua può spingere come tanta, e porta in montagna il barometro di Torricelli.</p>
+            <ul class="tags"><li>p = ρ g h</li><li>manometro a U</li><li>vasi comunicanti</li><li>paradosso idrostatico</li><li>barometro</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
         <a class="lab" href="./labs/bernoulli/">
           <figure><img src="./assets/lab-bernoulli.jpg" alt="Un tubo trasparente con una strozzatura, pieno d'acqua colorata di blu che scorre da un serbatoio: nei tubicini verticali davanti a una scala l'acqua sale meno sopra la strozzatura" width="1600" height="1000" loading="lazy"></figure>
           <div class="body">
@@ -240,6 +262,22 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
             <h2>Il principio di <em>Bernoulli</em></h2>
             <p>Il tubo di Venturi con i tubicini piezometrici: dove il tubo si stringe l'acqua accelera e la pressione cala. Aggiungi i tubi di Pitot, misura la portata con il becher, fai del tubo un venturimetro, fai aspirare l'inchiostro alla gola. Poi una pallina da ping-pong che galleggia nel getto di un asciugacapelli, anche inclinato.</p>
             <ul class="tags"><li>p + ½ρv² = costante</li><li>continuità</li><li>tubo di Venturi</li><li>tubo di Pitot</li><li>perdite di carico</li><li>pallina nel getto</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="branch" data-branch="termodinamica" aria-label="Termodinamica">
+      <div class="list-head"><span><span class="bname">Termodinamica</span><span class="what">calore, temperatura, energia</span></span><span class="count"></span></div>
+      <div class="cards">
+        <a class="lab" href="./labs/calorimetro/">
+          <figure><img src="./assets/lab-calorimetro.jpg" alt="Un calorimetro in spaccato, con il vaso di vetro dentro l'isolante chiaro: un bicchiere inclinato vi versa acqua calda rosata, accanto all'agitatore e alla sonda di temperatura" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Calorimetria</span>
+            <h2>Il <em>calorimetro</em></h2>
+            <p>Versa acqua calda, immergi un metallo tolto dall'acqua bollente o aggiungi ghiaccio: dalla curva della temperatura ricavi la massa equivalente, i calori specifici e il calore latente, e riconosci un metallo ignoto. Poi scalda i liquidi con una resistenza e rifai a grandezza naturale l'esperienza del mulinello di Joule.</p>
+            <ul class="tags"><li>massa equivalente</li><li>calore specifico</li><li>Dulong e Petit</li><li>calore latente</li><li>mulinello di Joule</li></ul>
             <span class="go"><i></i>Apri il laboratorio</span>
           </div>
         </a>
@@ -369,8 +407,48 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
     </section>
 
     <section class="branch" data-branch="elettricita" aria-label="Elettricità">
-      <div class="list-head"><span><span class="bname">Elettricità</span><span class="what">circuiti, correnti, resistenze</span></span><span class="count"></span></div>
+      <div class="list-head"><span><span class="bname">Elettricità</span><span class="what">cariche, circuiti, correnti</span></span><span class="count"></span></div>
       <div class="cards">
+        <a class="lab" href="./labs/elettrizzazione/">
+          <figure><img src="./assets/lab-elettrizzazione.jpg" alt="Una bacchetta di plastica carica, coperta di segni meno, vicina alla sfera d'ottone di un elettroscopio: dentro il vaso di vetro le due foglie d'oro sono aperte; accanto, l'elettroscopio di Kolbe con il quadrante" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Elettrostatica</span>
+            <h2>L'<em>elettrizzazione</em></h2>
+            <p>Strofina il vetro con la seta e la plastica con la lana, poi avvicinale all'elettroscopio a foglie d'oro e a quello di Kolbe: tocca la sfera, collega la terra e guarda le cariche separarsi. Una bacchetta carica attira anche ciò che è scarico: il pendolino conduttore salta via dopo il contatto, i pezzetti di carta ballano.</p>
+            <ul class="tags"><li>strofinio</li><li>contatto</li><li>induzione</li><li>polarizzazione</li><li>serie triboelettrica</li><li>elettroscopi</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/gabbia-faraday/">
+          <figure><img src="./assets/lab-gabbia-faraday.jpg" alt="Una gabbia cilindrica di rete metallica posata su un piatto d'alluminio, coperta di segni più, con le striscioline di carta rossa sollevate all'esterno e quelle interne ferme; dentro, un elettroscopio a foglie d'oro chiuse; a sinistra la cupola del generatore di Van de Graaff" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Elettrostatica</span>
+            <h2>La gabbia e il <em>pozzo</em> di Faraday</h2>
+            <p>Un generatore di Van de Graaff fa aprire le foglie di un elettroscopio da lontano; sotto una gabbia di rete restano chiuse, anche se la gabbia è carica a decine di kilovolt. Poi una sferetta carica scende in un barattolo collegato all'elettrometro: la lettura non cambia con la profondità, e toccato il fondo la carica passa tutta al pozzo.</p>
+            <ul class="tags"><li>schermo elettrostatico</li><li>carica sulla superficie</li><li>campo nullo dentro</li><li>induzione totale</li><li>Van de Graaff</li><li>elettrometro</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/van-de-graaff/">
+          <figure><img src="./assets/lab-van-de-graaff.jpg" alt="Un generatore di Van de Graaff: la cupola di alluminio coperta di segni più, un ciuffo di strisce di carta colorata rizzato in cima, la cinghia che sale nella colonna trasparente e una scintilla frastagliata, bianca con un alone viola, che scocca verso una sfera d'ottone su un'asta collegata a terra" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Elettrostatica</span>
+            <h2>Il generatore di <em>Van de Graaff</em></h2>
+            <p>Una cinghia porta la carica dentro una sfera di metallo, dove il campo è nullo, e la tensione sale a centinaia di kilovolt. Le scintille scoccano più lunghe quanto più è lontana la sfera a terra, le strisce di carta si rizzano, i piattini volano via, e una punta disperde la carica piegando la fiamma di una candela.</p>
+            <ul class="tags"><li>induzione e strofinio</li><li>capacità di una sfera</li><li>rigidità dell'aria</li><li>effetto corona</li><li>potere delle punte</li><li>scintille</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/wimshurst/">
+          <figure><img src="./assets/lab-wimshurst.jpg" alt="Una macchina di Wimshurst su una base di legno: due dischi trasparenti con i settori di alluminio carichi, più da una parte e meno dall'altra, le barre con le spazzole, i pettini sulle colonne di vetro, due bottiglie di Leida e una scintilla frastagliata fra le sfere d'ottone in alto" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Elettrostatica</span>
+            <h2>La macchina di <em>Wimshurst</em></h2>
+            <p>Due dischi girano in versi opposti e ogni settore carico ne carica altri per induzione: la carica si moltiplica da sola, i pettini la raccolgono e fra le sfere scocca la scintilla. Collega le bottiglie di Leida, allontana le sfere, togli le spazzole, gira all'indietro o nell'aria umida, e scopri perché il segno delle sfere cambia a caso.</p>
+            <ul class="tags"><li>induzione</li><li>macchine elettrostatiche</li><li>bottiglie di Leida</li><li>condensatori in serie</li><li>tensione di scarica</li><li>scintille</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
         <a class="lab" href="./labs/ohm/">
           <figure><img src="./assets/lab-ohm.jpg" alt="Un alimentatore da laboratorio che segna 6 V e 0,299 A, collegato con cavi rossi e neri a un amperometro e a una lampadina accesa, avvitata nel portalampada su una basetta di legno" width="1600" height="1000" loading="lazy"></figure>
           <div class="body">
@@ -378,6 +456,26 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
             <h2>Le leggi di <em>Ohm</em></h2>
             <p>Un alimentatore con il limite di corrente, l'amperometro in serie e il voltmetro in parallelo, a valle o a monte. Misura V e I su resistori, una lampadina, un LED o un filo teso fra due isolatori, fino a bruciarli; poi fai scorrere la pinza a coccodrillo sui fili di costantana, nichelcromo e ferro e trova la resistività.</p>
             <ul class="tags"><li>V = R·I</li><li>R = ρL/S</li><li>amperometro e voltmetro</li><li>a monte e a valle</li><li>componenti non ohmici</li><li>resistività</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/circuiti/">
+          <figure><img src="./assets/lab-circuiti.jpg" alt="Una basetta bianca per circuiti, con le righe rossa e blu delle linee di alimentazione: cinque resistori a fasce colorate montati a ponte, due ponticelli gialli che scavalcano il solco centrale, un ponticello rosso dalla linea + e uno nero verso la linea −; dietro, i due morsetti della piastra con i fili" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Circuiti</span>
+            <h2>Resistenze in serie e in <em>parallelo</em></h2>
+            <p>Monta resistori e ponticelli sulla basetta con un clic su due fori, uno dopo l'altro o uno accanto all'altro, e risolvi il circuito: la resistenza equivalente passo per passo, poi la tensione e la corrente di ciascuno, con lo schema che si disegna da solo. Misura con il voltmetro sui reofori, prova il partitore, il ponte di Wheatstone, un cortocircuito.</p>
+            <ul class="tags"><li>serie e parallelo</li><li>resistenza equivalente</li><li>leggi di Kirchhoff</li><li>partitore di tensione</li><li>ponte di Wheatstone</li><li>breadboard</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/rc/">
+          <figure><img src="./assets/lab-rc.jpg" alt="Su una basetta bianca un deviatore a levetta cromato, un resistore a fasce colorate e un condensatore elettrolitico blu da 1000 µF; quattro mini pinze a coccodrillo, rosse e nere, mordono gli anelli di prova degli strumenti" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Circuiti</span>
+            <h2>Il circuito <em>RC</em></h2>
+            <p>Un condensatore si carica e si scarica attraverso un resistore: fai scattare il deviatore e guarda la tensione salire e la corrente calare, con il cronometro, l'amperometro e il voltmetro. La costante di tempo τ = RC, la retta del logaritmo, il tempo di dimezzamento, l'energia; e l'onda quadra.</p>
+            <ul class="tags"><li>carica e scarica</li><li>τ = RC</li><li>esponenziale</li><li>logaritmo</li><li>tempo di dimezzamento</li><li>energia del condensatore</li></ul>
             <span class="go"><i></i>Apri il laboratorio</span>
           </div>
         </a>
@@ -409,13 +507,49 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
         </a>
       </div>
     </section>
+
+    <section class="branch" data-branch="astronomia" aria-label="Astronomia">
+      <div class="list-head"><span><span class="bname">Astronomia</span><span class="what">pianeti, orbite, eclissi</span></span><span class="count"></span></div>
+      <div class="cards">
+        <a class="lab" href="./labs/satelliti/">
+          <figure><img src="./assets/lab-satelliti.jpg" alt="La Terra sospesa nel buio sopra un pavimento a griglia, con le nuvole e l'alone dell'atmosfera; attorno, l'orbita ellittica di un satellite divisa in dodici settori rossi e blu, spazzati in tempi uguali" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Gravitazione</span>
+            <h2>I <em>satelliti</em></h2>
+            <p>Spara dal cannone di Newton sempre più forte, finché il proiettile non tocca più terra. Metti in orbita la Stazione spaziale e i satelliti GPS, guarda un geostazionario restare fermo sopra la stessa antenna mentre la Terra gira, poi lancia verso l'alto dalla Terra, dalla Luna, da Marte e da Giove.</p>
+            <ul class="tags"><li>velocità orbitale</li><li>velocità di fuga</li><li>leggi di Keplero</li><li>orbita geostazionaria</li><li>traccia a terra</li><li>energia di legame</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/sistema-solare/">
+          <figure><img src="./assets/lab-sistema-solare.jpg" alt="Il Sole che brilla nel buio sopra un pavimento a griglia, con le orbite colorate dei pianeti attorno; le distanze sono in scala logaritmica e si vedono insieme Mercurio e Nettuno" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Gravitazione</span>
+            <h2>Il <em>sistema solare</em></h2>
+            <p>I pianeti dove sono davvero, oggi o in qualunque altra data, con le distanze in proporzione o in scala logaritmica. Un clic su un pianeta mostra massa, raggio, gravità e orbita; tre esperienze per le leggi di Keplero, con Plutone e la cometa di Halley.</p>
+            <ul class="tags"><li>leggi di Keplero</li><li>ellisse e fuochi</li><li>aree uguali</li><li>T² = a³</li><li>scala logaritmica</li><li>dati dei pianeti</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/eclissi/">
+          <figure><img src="./assets/lab-eclissi.jpg" alt="La Terra sospesa nel buio durante l'eclissi del 2 agosto 2027: sull'Africa la macchia scura dell'ombra della Luna, con i contorni dell'ombra e della penombra e la linea gialla della totalità" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Eclissi</span>
+            <h2>Le <em>eclissi</em></h2>
+            <p>Il Sole, la Terra e la Luna dove sono davvero, alle date vere: l'ombra della Luna corre sulla Terra e la Luna piena diventa rossa. Scegli un luogo e guarda il cielo da lì, dall'eclissi di Luxor del 2027 all'anello di fuoco; poi scopri perché non ne capita una ogni mese.</p>
+            <ul class="tags"><li>ombra e penombra</li><li>totale e anulare</li><li>Luna rossa</li><li>nodi dell'orbita</li><li>parallasse della Luna</li><li>date vere</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+      </div>
+    </section>
   </div>
   <p class="soon">Altri laboratori in preparazione.</p>
 
   <footer><span>Galileo Sim</span><span>WebGL 2 · nessuna installazione</span></footer>
 </main>
 <script>
-// Filtro per branca (anche dall'indirizzo: #ottica, #meccanica, #fluidi, #onde, #elettricita, #magnetismo) e vista a elenco o a griglia,
+// Filtro per branca (anche dall'indirizzo: #meccanica, #fluidi, #termodinamica, #onde, #ottica, #elettricita, #magnetismo, #astronomia) e vista a elenco o a griglia,
 // ricordati nel browser. Funziona anche senza memoria del browser: si riparte da «Tutti» ed «Elenco».
 (() => {
   const root = document.getElementById('labs');

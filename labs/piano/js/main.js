@@ -1,5 +1,6 @@
 // main.js — Il piano inclinato
 import * as THREE from 'three';
+import { Arrow } from '../../../shared/js/arrow.js';
 import { Stage } from '../../../shared/js/stage.js';
 import { Tags } from '../../../shared/js/tags.js';
 import { expandablePlot } from '../../../shared/js/plotview.js';
@@ -78,7 +79,7 @@ async function boot() {
   const tags = new Tags(document.getElementById('labels'));
 
   const mkArrow = (c) => {
-    const a = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.1, c, 0.014, 0.009);
+    const a = new Arrow(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.1, c, 0.014, 0.009);
     a.traverse((o) => { o.userData.noAO = true; if (o.material) { o.material.depthTest = false; o.material.transparent = true; } o.renderOrder = 9; });
     a.visible = false; scene.add(a);
     return a;

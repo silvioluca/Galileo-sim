@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le eclissi — Galileo Sim</title>
+<meta name="description" content="Le eclissi di Sole e di Luna in 3D, alle date vere: l'ombra della Luna che corre sulla Terra, la Luna rossa nell'ombra della Terra, il cielo visto da Roma, da Lampedusa o da Luxor, e perché le eclissi non capitano ogni mese.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: la Terra sospesa nel buio sopra un pavimento a griglia e la Luna alla sua distanza vera; durante un'eclissi l'ombra dell'una cade sull'altra"></canvas>
+<div id="labels"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Astronomia · Eclissi</p>
+    <h1>Le <em>eclissi</em></h1>
+    <p class="lede">Il Sole, la Terra e la Luna in fila, alle date vere. Guarda l'ombra della Luna correre sulla Terra e la Luna piena diventare rossa; scegli un luogo e vedi il cielo da lì.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Esperienza <span>01</span></h2>
+      <div data-ctl="exp"></div>
+    </section>
+    <section class="sec">
+      <h2><span id="list-title">Le eclissi</span> <span>02</span></h2>
+      <p class="help" data-only="solar">La Luna nuova passa davanti al Sole. Totale se la Luna appare più grande del Sole, anulare se appare più piccola.</p>
+      <p class="help" data-only="lunar" hidden>La Luna piena entra nell'ombra della Terra. Si vede da tutti i luoghi dove è notte.</p>
+      <p class="help" data-only="seasons" hidden>L'orbita della Luna è inclinata di 5° sull'eclittica: le eclissi capitano solo quando la Luna nuova o piena è vicina a un nodo.</p>
+      <div id="ecl-list" class="elist" role="list"></div>
+    </section>
+    <section class="sec" data-only="solar lunar">
+      <h2>Il luogo <span>03</span></h2>
+      <p class="help">Il cielo da lì è nel riquadro a destra. Un clic sul globo sceglie un punto qualsiasi.</p>
+      <div class="row" data-ctl="site"></div>
+    </section>
+    <section class="sec">
+      <h2>Tempo e disegno <span data-only="solar lunar">04</span><span data-only="seasons" hidden>03</span></h2>
+      <div class="row" data-ctl="speed" data-only="solar lunar"></div>
+      <div class="row" data-ctl="speedS" data-only="seasons" hidden></div>
+      <div data-ctl="cones" data-only="solar lunar"></div>
+      <div data-ctl="path" data-only="solar"></div>
+      <div data-ctl="orbit" data-only="solar lunar"></div>
+      <div data-ctl="tilt" data-only="seasons" hidden></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span data-only="solar lunar">05</span><span data-only="seasons" hidden>04</span></h2>
+      <div data-ctl="clouds" data-only="solar lunar"></div>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Le posizioni.</b> Il Sole e la Luna sono dove si trovano davvero alla data e all'ora indicate, in tempo universale. Per la Luna si sommano un centinaio di termini della teoria di Meeus (Astronomical Algorithms, 1998): la posizione è giusta a una decina di secondi d'arco, cioè una ventina di km sulla Terra. Le eclissi dell'elenco sono cercate dal programma a ogni luna nuova e a ogni luna piena; gli istanti di massimo coincidono con quelli della NASA entro un minuto.</p>
+      <p><b>La scala.</b> La Terra ha un raggio di 50 cm e la Luna, di 13,6 cm, gira a una trentina di metri: le distanze e le grandezze sono in proporzione. Il Sole starebbe a 12 km; lo vedi grande quanto appare davvero, mezzo grado.</p>
+      <p><b>Le ombre.</b> Non sono disegnate a mano: per ogni punto della Terra il programma calcola quanta parte del disco del Sole è coperta dalla Luna. Dove la copre tutta c'è l'ombra, dove ne copre una parte la penombra. Sulla Luna fa lo stesso con la Terra, ingrandita dell'1 % per l'atmosfera, come nel metodo di Danjon. La penombra è disegnata un po' più scura del vero: a occhio, con metà del Sole coperto, quasi non ci si accorgerebbe di nulla.</p>
+      <p><b>Perché rossa.</b> Nell'ombra della Terra arriva solo la luce che l'atmosfera piega attorno al pianeta: è la luce di tutte le albe e di tutti i tramonti, rossa perché il blu si è perso per strada.</p>
+      <p><b>Totale o anulare.</b> La Luna è 400 volte più piccola del Sole ed è, più o meno, 400 volte più vicina: i due dischi sembrano grandi uguali. Ma l'orbita della Luna è un'ellisse: quando la Luna è vicina copre tutto il Sole, quando è lontana lascia un anello di luce.</p>
+      <p><b>Dal luogo scelto.</b> Il cielo nel riquadro è visto da quel punto della Terra, che non sta al centro: la Luna, vicina, si sposta di quasi un grado rispetto a dove la vedrebbe il centro della Terra. Per questo da Roma il 2 agosto 2027 il Sole sarà coperto per tre quarti e da Luxor del tutto. Il calcolo tiene conto dello schiacciamento della Terra ai poli, non dei monti della Luna.</p>
+      <p><b>Le immagini.</b> La Terra e la Luna vengono dagli esempi di three.js e derivano dalle fotografie della NASA; il Sole è disegnato dal programma.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>clic</b> sul globo per scegliere il luogo · <b>P</b> o <b>barra spaziatrice</b> pausa · <b>R</b> da capo</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="L'eclissi">
+  <div class="bar top"><span><b id="live-title">Eclissi</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="sky" width="768" height="330" aria-label="Il cielo visto dal luogo scelto"></canvas>
+  <canvas id="plot" width="768" height="250" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="shutter-btn" id="go" title="Ferma il tempo e riprendi (P o barra spaziatrice)"><i></i><span>Pausa</span></button>
+      <button class="btn small" id="reset" title="Ricomincia l'eclissi (R)">Da capo</button>
+      <button class="btn small" id="peak" title="Salta al massimo">Al massimo</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Allineo il Sole, la Terra e la Luna…<small>Galileo Sim · Astronomia</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

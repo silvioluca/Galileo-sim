@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resistenze in serie e in parallelo — Galileo Sim</title>
+<meta name="description" content="Resistenze in serie e in parallelo in 3D, su una basetta (breadboard) da 830 punti: si montano resistori e ponticelli con un clic su due fori, si misura con l'amperometro in serie e il voltmetro con le pinze sui reofori, e il circuito si risolve passo per passo, dalla resistenza equivalente alle tensioni e alle correnti di ciascun resistore.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: un alimentatore da laboratorio, un amperometro e un voltmetro collegati con cavi rossi e neri a una basetta bianca su una piastra d'alluminio, con resistori a fasce colorate e ponticelli infilati nei fori"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Elettricità · Circuiti</p>
+    <h1>Resistenze in serie e in <em>parallelo</em></h1>
+    <p class="lede">Si montano i resistori sulla basetta, uno dopo l'altro o uno accanto all'altro, e si risolve il circuito: la resistenza equivalente, poi la tensione e la corrente di ciascuno.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>La basetta <span>01</span></h2>
+      <div data-ctl="tool"></div>
+      <div class="only-res" data-ctl="val"></div>
+      <p class="build" id="build"></p>
+      <div class="btnrow">
+        <button class="btn small" id="empty" title="Toglie tutti i componenti dalla basetta">Svuota</button>
+        <button class="btn small fresh" id="fresh" title="Al posto dei resistori bruciati, resistori nuovi dello stesso valore">Resistori nuovi</button>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>Alimentatore <span>02</span></h2>
+      <div data-ctl="on"></div>
+      <div class="row" data-ctl="Vset"></div>
+      <div class="row" data-ctl="Ilim"></div>
+    </section>
+    <section class="sec">
+      <h2>Strumenti <span>03</span></h2>
+      <span class="seg-label">Il voltmetro, ai capi di</span>
+      <div class="chips" id="vm"></div>
+      <div data-ctl="ideal"></div>
+      <div data-ctl="dots"></div>
+    </section>
+    <section class="sec">
+      <h2>La soluzione <span>04</span></h2>
+      <div id="solution" aria-live="off"></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>05</span></h2>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <div class="row" data-ctl="ambient"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>La basetta.</b> Una breadboard da 830 punti: 63 colonne; in ogni colonna i cinque fori a–e sono collegati da una lamina sotto la plastica, e così i cinque f–j, separati dal solco centrale. Lungo i bordi corrono le linee di alimentazione, tutte collegate per la loro lunghezza. I fili dei due morsetti della piastra arrivano nella linea + rossa e nella linea − blu in alto. Due componenti sono collegati se i loro reofori stanno nella stessa colonna, dalla stessa parte del solco, o nella stessa linea.</p>
+      <p><b>I componenti.</b> Resistori a strato di carbone da 1/4 W con il codice dei colori, tolleranza 5 %: il valore vero di ciascuno è un poco diverso dal nominale, e cala di 300 milionesimi per grado scaldandosi. Si scaldano di circa 180 °C per watt; sopra 250 °C fumano, sopra 350 °C bruciano e restano aperti. I ponticelli hanno 12 milliohm, contatti compresi.</p>
+      <p><b>La soluzione.</b> Le misure vengono dal metodo dei nodi, cioè dalle leggi di Kirchhoff, sul circuito vero: i resistori veri, i ponticelli, l'amperometro in serie (1 Ω sulle portate dei milliampere, 0,05 Ω su quella degli ampere), il voltmetro da 10 MΩ. I passaggi nel pannello sono quelli del quaderno: valori nominali, fili e strumenti ideali, con la tensione che c'è ai morsetti della basetta. Se il circuito si riduce a serie e parallelo, la riduzione si mostra passo per passo e poi si torna indietro; altrimenti (un ponte) servono i nodi.</p>
+      <p><b>L'alimentatore.</b> Tiene la tensione impostata finché la corrente non arriva al limite; da lì tiene la corrente e la tensione cala. Un ponticello fra le due linee è un cortocircuito: l'alimentatore va al limite e la tensione crolla.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Clic</b> su due fori per montare · <b>trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>← →</b> tensione · <b>Canc</b> toglie · <b>A</b> annota · <b>P</b> pausa</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le misure">
+  <div class="bar top"><span><b id="live-title">Il circuito</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="380" aria-label="Lo schema del circuito montato sulla basetta"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)">Pausa</button>
+      <button class="btn small" id="note" title="Annota le letture degli strumenti (A)">Annota</button>
+      <button class="btn small" id="clear" title="Cancella i punti annotati">Cancella</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Monto i resistori…<small>Galileo Sim · Elettricità</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

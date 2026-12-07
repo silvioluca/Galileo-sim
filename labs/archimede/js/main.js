@@ -1,5 +1,6 @@
 // main.js — La spinta di Archimede
 import * as THREE from 'three';
+import { Arrow } from '../../../shared/js/arrow.js';
 import { Stage } from '../../../shared/js/stage.js';
 import { Tags } from '../../../shared/js/tags.js';
 import { expandablePlot } from '../../../shared/js/plotview.js';
@@ -59,7 +60,7 @@ async function boot() {
 
   // frecce delle forze (sopra a tutto: il corpo è spesso dentro il liquido)
   const mkArrow = (c) => {
-    const a = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.1, c, 0.012, 0.008);
+    const a = new Arrow(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.1, c, 0.012, 0.008);
     a.traverse((o) => { o.userData.noAO = true; if (o.material) { o.material.depthTest = false; o.material.transparent = true; } o.renderOrder = 9; });
     a.visible = false; scene.add(a);
     return a;

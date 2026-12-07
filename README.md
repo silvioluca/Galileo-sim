@@ -12,13 +12,16 @@ I laboratori non sono numerati: la pagina iniziale li raggruppa per branca della
 | Meccanica | Il piano inclinato | Dinamica | `labs/piano/` |
 | Meccanica | Il moto di rotolamento | Rotazione | `labs/rotolamento/` |
 | Meccanica | Il pendolo | Oscillazioni | `labs/pendolo/` |
+| Meccanica | La brachistocrona e la tautocrona | Curve di discesa | `labs/brachistocrona/` |
 | Meccanica | Il moto parabolico | Cinematica | `labs/parabolico/` |
 | Meccanica | Il moto circolare | Dinamica | `labs/circolare/` |
 | Meccanica | Il pendolo di Foucault | Rotazione della Terra | `labs/foucault/` |
 | Meccanica | La guidovia | Dinamica e urti | `labs/guidovia/` |
 | Fluidi | Caduta in un fluido viscoso | Viscosità | `labs/viscosita/` |
 | Fluidi | La spinta di Archimede | Idrostatica | `labs/archimede/` |
+| Fluidi | La legge di Stevino | Idrostatica | `labs/stevino/` |
 | Fluidi | Il principio di Bernoulli | Fluidi in moto | `labs/bernoulli/` |
+| Termodinamica | Il calorimetro | Calorimetria | `labs/calorimetro/` |
 | Onde | Le onde stazionarie | Corde e tubi sonori | `labs/onde/` |
 | Onde | La vaschetta ondoscopica | Onde sull'acqua | `labs/vaschetta/` |
 | Onde | Le figure di Chladni | Lamine vibranti | `labs/chladni/` |
@@ -30,9 +33,18 @@ I laboratori non sono numerati: la pagina iniziale li raggruppa per branca della
 | Ottica | La polarizzazione della luce | Polarizzazione | `labs/polarizzazione/` |
 | Ottica | Interferenza e diffrazione | Ottica ondulatoria | `labs/interferenza/` |
 | Ottica | L'esperimento di Fizeau | Velocità della luce | `labs/fizeau/` |
+| Elettricità | L'elettrizzazione | Elettrostatica | `labs/elettrizzazione/` |
+| Elettricità | La gabbia e il pozzo di Faraday | Elettrostatica | `labs/gabbia-faraday/` |
+| Elettricità | Il generatore di Van de Graaff | Elettrostatica | `labs/van-de-graaff/` |
+| Elettricità | La macchina di Wimshurst | Elettrostatica | `labs/wimshurst/` |
 | Elettricità | Le leggi di Ohm | Circuiti | `labs/ohm/` |
+| Elettricità | Resistenze in serie e in parallelo | Circuiti | `labs/circuiti/` |
+| Elettricità | Il circuito RC | Circuiti | `labs/rc/` |
 | Magnetismo | Il campo magnetico | Campo magnetico | `labs/campo-magnetico/` |
 | Magnetismo | Le esperienze di Ampère e di Faraday | Forze magnetiche | `labs/ampere-faraday/` |
+| Astronomia | I satelliti | Gravitazione | `labs/satelliti/` |
+| Astronomia | Il sistema solare | Gravitazione | `labs/sistema-solare/` |
+| Astronomia | Le eclissi | Eclissi | `labs/eclissi/` |
 
 ## Provarlo in locale
 
@@ -65,6 +77,7 @@ shared/                    codice comune a tutti i laboratori
   js/tags.js               etichette agganciate alla scena 3D
   js/color.js              dalla lunghezza d'onda al colore (CIE 1931, sRGB)
   js/lines.js              linee "spesse" con buffer riutilizzabili (anche aggiornati solo nella parte nuova)
+  js/spark.js              la scintilla elettrica: canale frastagliato con i rami, nucleo bianco e alone viola, lampo con i ritorni (elettrostatica)
 
 Meccanica
 labs/caduta/               il moto di caduta
@@ -83,6 +96,10 @@ labs/pendolo/              il pendolo
   js/pendulum.js           pendolo semplice (sfera e filo) e fisico (asta, disco, anello); aria, perno, fotocellula, periodo esatto (agm)
   js/rig.js                sostegno con braccio, morsetti del filo e perno, goniometro, corpi forati, fotocellule a forcella, cronometro, confronti
   js/ui.js, main.js
+labs/brachistocrona/       la brachistocrona e la tautocrona
+  js/physics.js            curve (cicloide, arco, parabola, gomito, curva libera), pallina che rotola, striscia o si stacca, ricerca del tempo minimo, pendolo cicloidale
+  js/rig.js                piste di tondini con elettromagneti, fotocellule e paracolpi, pannello quadrettato, cerchio generatore, punti da trascinare; telaio con le ganasce e i due pendoli, cronometro
+  js/ui.js, main.js
 labs/parabolico/           il moto parabolico
   js/proj.js               palline, aria, rimbalzi e rotolamento, urto col barattolo, mira, discesa sulla rampa di Galileo (Runge–Kutta 4)
   js/rig.js                lanciatore a molla con goniometro, pozzetto, metro, asta, bersagli
@@ -100,7 +117,6 @@ labs/guidovia/             la guidovia
   js/track.js              carrelli sul cuscino d'aria, urti molla–smorzatore e velcro, filo e carrucola, fotocellule (Runge–Kutta 4)
   js/rig.js                banco, rotaia triangolare con spessori, carrelli, fotocellule e cronometro, carrucola, soffiante
   js/ui.js, main.js
-
 Fluidi
 labs/viscosita/            caduta in un fluido viscoso
   js/viscous.js            fluidi (glicerina–acqua di Cheng, oli, miele) e sfere; Stokes con correzione di Reynolds, pareti (Francis), massa aggiunta
@@ -110,9 +126,19 @@ labs/archimede/            la spinta di Archimede
   js/hydro.js              liquidi e materiali, volume immerso (esatto da dritti, tabulato da inclinati), molla, livello, vaso a sfioro, secchiello
   js/rig.js                sostegno, dinamometro a molla, corpi, becher graduato, vaso a sfioro su elevatore, becherino, bilancia elettronica
   js/ui.js, main.js
+labs/stevino/              la legge di Stevino
+  js/physics.js            pressione per strati, manometro a U, vasi di rivoluzione e rete dei vasi comunicanti, tubo a U con due liquidi, forze sul fondo e sulle pareti, atmosfera standard e barometro
+  js/rig.js                vasca con la capsula girevole e il tubicino, manometro, cinque vasi con i rubinetti, tubo a U, quattro vasi con il pistone sulla cella di carico, barometro con tre tubi, frecce della pressione
+  js/ui.js, main.js
 labs/bernoulli/            il principio di Bernoulli
   js/flow.js               tubo di Venturi (continuità, bilancio dell'energia con attrito di Darcy e perdite localizzate, portata), getto d'aria e pallina
   js/rig.js                pannello con la scala, serbatoio a livello costante, tubo trasparente, tubicini e tubi di Pitot, valvola, becher, aspiratore; asciugacapelli, pallina, fumo, asta
+  js/ui.js, main.js
+
+Termodinamica
+labs/calorimetro/          il calorimetro
+  js/physics.js            scambi di calore fra acqua, vaso, campione, ghiaccio e aria (con l'evaporazione), ritardo della sonda, estrapolazione ad aree uguali, riscaldatore elettrico, mulinello di Joule, bilanci dell'energia, acqua nel bicchiere inclinato
+  js/rig.js                calorimetro in spaccato con il coperchio a due metà, agitatore e sonda; rotaia con il carrello, bicchiere che versa, piastra, acqua bollente, cubetti di ghiaccio, vapore; resistenza e alimentatore; mulinello di Joule con recipiente di rame, tamburo, carrucole, pesi e righelli
   js/ui.js, main.js
 
 Onde
@@ -178,10 +204,34 @@ labs/fizeau/               l'esperimento di Fizeau
   js/ui.js, main.js
 
 Elettricità
+labs/elettrizzazione/      l'elettrizzazione
+  js/physics.js            serie triboelettrica e strofinio, bacchette isolanti a tratti, campo esatto dei segmenti carichi con le immagini sotto il piano, elettroscopi come conduttori in due parti (sfera e foglie o ago) con la terra, angolo di equilibrio, pendolino e pezzetti di carta polarizzati
+  js/rig.js                elettroscopio a foglie d'oro nel vaso di vetro, elettroscopio di Kolbe con custodia, ago e quadrante, pendolino su filo di seta, carta su un blocchetto di legno, bacchette di vetro e di plastica, panni di seta e di lana, presa di terra con il filo e la pinza a coccodrillo, segni + e −
+  js/ui.js, main.js        controlli, bacchetta da trascinare, strofinio animato, schema delle cariche, grafici
+labs/gabbia-faraday/       la gabbia e il pozzo di Faraday
+  js/physics.js            conduttori divisi in tessere con le immagini sotto il piano (equipotenziali per collocazione, matrice fattorizzata una volta, la sferetta come incognita a parte), gruppi isolati, a terra o collegati, carica sulla faccia esterna e su quella interna, generatore di Van de Graaff, scintilla, foglie, striscioline ed elettrometro
+  js/rig.js                generatore con la cinghia e la cupola, asta di scarica con il filo di terra, elettroscopio a foglie sul piatto, gabbia di rete con le striscioline di carta velina, pozzo su colonna isolante (intero o in spaccato), elettrometro con il cavo, paletto di terra, sferetta di prova, segni + e −, frecce del campo
+  js/ui.js, main.js        controlli, gabbia che si posa, percorsi della sferetta e dell'asta, sferetta da trascinare, schema delle cariche, grafici
+labs/van-de-graaff/        il generatore di Van de Graaff
+  js/physics.js            corrente della cinghia, dispersione con l'umidità, effetto corona sulla cupola (soglia di Peek) e sulla punta, cupola e sfera a terra con le cariche immagine, tensione di scarica e scintille, strisce di carta, piattini in volo
+  js/rig.js                base con manopola, interruttore e spia, colonna di plexiglas con la cinghia fra i rulli e i due pettini, cupola intera o in spaccato, sfera di scarica con il filo di terra, strisce di carta velina, piattini di alluminio, punta e candela, bagliore della corona, scintilla, segni + e −, frecce del campo
+  js/ui.js, main.js        controlli, schema della cinghia, della cupola e delle correnti, grafici della tensione, delle correnti e della tensione di scarica
+labs/wimshurst/            la macchina di Wimshurst
+  js/physics.js            24 settori per disco seguiti uno per uno, spazzole che caricano per induzione, pettini, terminali e bottiglie di Leida in serie, dispersione dei settori e dei terminali con l'umidità, effetto corona sulle sfere, sfere dello spinterometro con le cariche immagine, tensione di scarica e scintille
+  js/rig.js                base di legno con i montanti, dischi di plexiglas con i settori di alluminio, pulegge con la cinghia dritta e quella incrociata, manovella, barre con le spazzole, colonne con i pettini, aste scorrevoli con le sfere e i manici di ebanite, bottiglie di Leida con la lamina che le collega, bagliore della corona, scintilla, segni + e −
+  js/ui.js, main.js        controlli, schema dei dischi, dello spinterometro e delle correnti, grafici della tensione, della carica dei settori e della tensione di scarica
 labs/ohm/                  le leggi di Ohm
   js/circuit.js            alimentatore CV/CC, amperometro e voltmetro con le resistenze interne (a monte e a valle), resistori che scaldano e bruciano, lampadina a filamento (bilancio σT⁴), LED (legge del diodo), fili R = ρL/S
   js/rig.js                alimentatore con i display, multimetri sul cavalletto, resistore assiale e LED presi con le pinze a coccodrillo, lampadina E10 nel portalampada sulla basetta con i morsetti, filo teso fra due isolatori su asta e banco a sei fili con la pinza che scorre e il metro, cavi con spine a banana, corrente, fumo
   js/ui.js, main.js
+labs/circuiti/             resistenze in serie e in parallelo
+  js/network.js            basetta da 830 punti (colonne e linee collegate), resistori da 1/4 W con tolleranza, codice dei colori e riscaldamento, ponticelli, metodo dei nodi (alimentatore CV/CC, amperometro e voltmetro veri), riduzione a serie e parallelo, ponte
+  js/rig.js                alimentatore, multimetri sul cavalletto, piastra d'alluminio con i morsetti e i fili alle linee, basetta con i fori e le scritte, resistori a fasce e ponticelli già piegati infilati nei fori, mini coccodrilli del voltmetro sui reofori, cavi con spine a banana, corrente su cavi, componenti e lamine, fumo, segni del puntatore
+  js/ui.js, main.js        controlli, montaggio con il puntatore, soluzione passo per passo, schema disegnato dal circuito, grafici delle tensioni e delle correnti e della caratteristica
+labs/rc/                   il circuito RC
+  js/circuit.js            basetta, pezzi e fori, resistori a fasce e condensatori elettrolitici con tolleranza e perdita, voltmetro e amperometro veri, passo esatto della carica e della scarica, τ dalla retta di ln |I|
+  js/rig.js                alimentatore, multimetri, cronometro, piastra e basetta, deviatore a levetta ON-OFF-ON, resistore, condensatore con la guaina stampata, ponticelli, anelli di prova e mini pinze, cavi, corrente su cavi, pezzi e lamine
+  js/ui.js, main.js        controlli, deviatore con il puntatore e con Spazio, onda quadra, i conti con i valori nominali, schema con il deviatore e le cariche, grafici nel tempo e del logaritmo
 
 Magnetismo
 labs/campo-magnetico/      il campo magnetico
@@ -193,6 +243,25 @@ labs/ampere-faraday/       le esperienze di Ampère e di Faraday
   js/physics.js            altalena di Faraday fra i poli (F = I L × B, pendolo smorzato), strisce di Ampère (corde tese con la forza μ0 I1 I2 / 2πd, contatto)
   js/rig.js                colonnine con i ganci, altalena d'ottone, magneti a U sul rialzo, goniometro; portale con le strisce di alluminio, mollette, ponticelli, righello, campo a metà altezza; alimentatore per correnti forti, cavi, frecce di I, B e F
   js/ui.js, main.js
+
+Astronomia
+labs/satelliti/            i satelliti
+  js/physics.js            due corpi (Runge–Kutta 4 a passo variabile), elementi dell'orbita, urto con la superficie, fuga, giri, traiettoria prevista, punto sotto il satellite
+  js/rig.js                globo con nuvole e atmosfera (Terra e Luna da immagini, Marte e Giove disegnati), montagna di Newton con il cannone, satellite, stazione a terra, vettori, scie, traccia a terra, settori delle aree uguali
+  js/ui.js, main.js
+  tex/                     immagini della Terra e della Luna (dagli esempi di three.js, licenza MIT; derivano da fotografie della NASA)
+labs/sistema-solare/       il sistema solare
+  js/solar.js              dati fisici (schede NASA), elementi orbitali (JPL, 1800–2050) e cometa di Halley; equazione di Keplero, posizioni e velocità a ogni data, fuochi, perieli
+  js/textures.js           superfici disegnate: Sole, Mercurio, Venere, Marte, Giove, Saturno e anelli, Urano, Nettuno, Plutone, nucleo della cometa
+  js/rig.js                Sole luminoso con alone e luce, pianeti con l'asse inclinato, code della cometa, stelle, orbite, settori, fili dai fuochi, vettori; scala lineare e logaritmica
+  js/ui.js, main.js
+  tex/                     immagine della Terra (dagli esempi di three.js, licenza MIT; deriva da fotografie della NASA)
+labs/eclissi/              le eclissi
+  js/ephem.js              Sole e Luna alla data (Meeus, Astronomical Algorithms), ΔT, tempo siderale, Terra schiacciata; ricerca delle eclissi, contatti, tipo, magnitudine, curva vista da un luogo
+  js/textures.js           il Sole disegnato
+  js/rig.js                Terra con nuvole e atmosfera, Luna, Sole lontano, stelle; ombra e penombra calcolate punto per punto nello shader; coni, orbita, linea della totalità; schema delle stagioni delle eclissi
+  js/ui.js, main.js        controlli, elenco delle eclissi, cielo dal luogo scelto, grafici
+  tex/                     immagini della Terra e della Luna (dagli esempi di three.js, licenza MIT; derivano da fotografie della NASA)
 
 vendor/three/              three.js r187 (MIT), solo i moduli usati
 vendor/fonts/              Fraunces, Geist, Geist Mono (SIL Open Font License)

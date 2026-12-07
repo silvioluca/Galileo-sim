@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I satelliti — Galileo Sim</title>
+<meta name="description" content="I satelliti in 3D, con la Terra in scala: il cannone di Newton, la velocità orbitale e quella di fuga, le orbite ellittiche e le leggi di Keplero, l'orbita geostazionaria con la traccia a terra, la fuga dalla Luna, da Marte e da Giove.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: la Terra sospesa nel buio sopra un pavimento a griglia, con le nuvole e l'atmosfera; attorno, le traiettorie dei proiettili e dei satelliti"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Astronomia · Gravitazione</p>
+    <h1>I <em>satelliti</em></h1>
+    <p class="lede">Un satellite cade di continuo verso la Terra, ma va così veloce che la superficie gli sfugge sotto. Dalla velocità dipende tutto: se ricade, se gira in tondo o in ellisse, se se ne va per sempre.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Esperienza <span>01</span></h2>
+      <div data-ctl="exp"></div>
+    </section>
+    <section class="sec" data-only="cannon">
+      <h2>Il cannone <span>02</span></h2>
+      <p class="help">Senza aria, dalla cima di una montagna altissima: un colpo orizzontale.</p>
+      <div class="row" data-ctl="hc"></div>
+      <div class="row" data-ctl="vc"></div>
+    </section>
+    <section class="sec" data-only="orbit" hidden>
+      <h2>Il lancio <span>02</span></h2>
+      <p class="help">Il satellite parte in orizzontale, verso est, sopra l'equatore.</p>
+      <div class="row" data-ctl="ho"></div>
+      <div class="row" data-ctl="ko"></div>
+      <div data-ctl="areas"></div>
+    </section>
+    <section class="sec" data-only="geo" hidden>
+      <h2>L'orbita <span>02</span></h2>
+      <p class="help">Un'orbita circolare che parte sopra la stazione a terra, sull'equatore. La Terra ruota.</p>
+      <div class="row" data-ctl="hg"></div>
+      <div class="row" data-ctl="inc"></div>
+      <div data-ctl="follow"></div>
+    </section>
+    <section class="sec" data-only="escape" hidden>
+      <h2>Il lancio <span>02</span></h2>
+      <p class="help">Dritto verso l'alto, senza aria e senza motori: solo la velocità iniziale.</p>
+      <div class="row" data-ctl="body"></div>
+      <div class="row" data-ctl="ke"></div>
+    </section>
+    <section class="sec">
+      <h2>Tempo e disegno <span>03</span></h2>
+      <div class="row" data-ctl="speed"></div>
+      <div data-ctl="preview"></div>
+      <div data-ctl="vectors"></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>04</span></h2>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Il moto.</b> Conta solo la gravità del pianeta, una sfera perfetta: niente aria, niente Luna né Sole. Il moto si calcola passo per passo con il metodo di Runge-Kutta del quarto ordine, con passi di un millesimo e mezzo del periodo di un'orbita circolare alla stessa distanza. Dopo dieci giri attorno alla Terra l'orbita della Stazione spaziale non si è spostata di un millimetro. La Terra ha massa e raggio veri: GM = 398 600 km³/s², raggio equatoriale 6378 km.</p>
+      <p><b>Le dimensioni.</b> Le distanze sono in scala: la Terra è un globo di un metro e l'orbita geostazionaria ha un raggio di 3,3 m. La montagna, il cannone, il satellite e la stazione a terra invece sono molto ingranditi, altrimenti non si vedrebbero: la Stazione spaziale, lunga cento metri, sarebbe grande come un granello di polvere.</p>
+      <p><b>Il cannone di Newton.</b> Nei <i>Principia</i> Newton immaginò un cannone in cima a una montagna: più forte spara, più lontano cade il proiettile, finché la Terra, che è curva, si abbassa sotto di lui quanto lui cade. È un'orbita. La velocità per l'orbita circolare è v<sub>1</sub> = √(GM/r), 7,9 km/s al livello del mare; con √2 volte tanto, la velocità di fuga, il proiettile non torna più.</p>
+      <p><b>L'energia.</b> Per ogni chilogrammo l'energia cinetica è ½ v² e quella potenziale −GM/r, zero all'infinito. Se la somma è negativa il corpo è legato al pianeta: ricade, o gira su un'ellisse con semiasse a = −GM/(2E). Se è zero o positiva va all'infinito, su una parabola o un'iperbole. Durante il volo la somma non cambia.</p>
+      <p><b>Le leggi di Keplero.</b> Le orbite legate sono ellissi con il centro della Terra in un fuoco; il raggio spazza aree uguali in tempi uguali; il quadrato del periodo è proporzionale al cubo del semiasse, T² = 4π² a³ / GM. Il periodo che si misura dopo un giro coincide con quello della formula.</p>
+      <p><b>L'orbita geostazionaria.</b> La Terra fa un giro rispetto alle stelle in 23 h 56 min 4 s, il giorno siderale. Un satellite con lo stesso periodo sta a 42 164 km dal centro, 35 786 km di quota. Se l'orbita è anche circolare ed equatoriale, dalla Terra il satellite sembra fermo e le antenne non devono inseguirlo. L'orbita polare a 800 km è inclinata di 98°: nella realtà la Terra schiacciata la fa ruotare di un grado al giorno, e resta sempre alla stessa ora del giorno; qui la Terra è una sfera e quell'effetto manca.</p>
+      <p><b>Gli altri mondi.</b> La velocità di fuga dalla superficie è √(2GM/R): 2,38 km/s dalla Luna, 5,03 da Marte, 59,5 da Giove. Le superfici di Marte e Giove sono disegnate dal programma, non sono fotografie. Le immagini della Terra e della Luna vengono dagli esempi di three.js e derivano dalle fotografie della NASA.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>barra spaziatrice</b> per lanciare · <b>P</b> pausa · <b>R</b> da capo</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le misure">
+  <div class="bar top"><span><b id="live-title">Il cannone di Newton</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="310" aria-label="La formula, il risultato e l'energia per chilogrammo: cinetica, potenziale e totale"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="shutter-btn" id="go" title="Lancia (barra spaziatrice)"><i></i><span>Spara</span></button>
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)" disabled>Pausa</button>
+      <button class="btn small" id="reset" title="Prepara un nuovo lancio (R)">Da capo</button>
+      <button class="btn small" id="clear" title="Cancella le traiettorie e le misure">Cancella</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Preparo il lancio…<small>Galileo Sim · Astronomia</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

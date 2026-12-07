@@ -1,0 +1,52 @@
+/* Le eclissi — aggiunte al foglio comune dei laboratori */
+
+[hidden] { display: none !important; }
+/* lo spazio: la schermata d'avvio scura come la scena */
+#boot { background: #0b0d12; }
+#boot p { color: #c9cfd8; }
+#boot p small { color: #aab2bf; }
+.help { margin: 2px 0 10px; font-size: 12px; color: var(--ink-2); }
+.btn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+#live .btn.small { font-size: 11px; }
+.sec.presets { border-top: 1px solid var(--line); margin-top: 4px; }
+[data-ctl="site"] .seg button { padding-inline: 4px; }
+
+/* l'elenco delle eclissi */
+.elist { display: flex; flex-direction: column; gap: 2px; max-height: 232px; overflow-y: auto; margin: 0 -4px; padding: 0 4px; scrollbar-width: thin; }
+.erow { display: grid; grid-template-columns: 7.6em 1fr; grid-template-areas: "d t" "d n"; align-items: baseline; column-gap: 10px; text-align: left; padding: 6px 9px; border: 1px solid transparent; border-radius: 9px; background: transparent; cursor: pointer; font: inherit; color: var(--ink); }
+.erow:hover { background: rgba(18, 21, 26, 0.05); }
+.erow.on { background: var(--ink); color: #fff; }
+.erow .d { grid-area: d; font-family: var(--mono); font-size: 12px; font-feature-settings: "tnum"; }
+.erow .t { grid-area: t; font-size: 13px; font-weight: 600; }
+.erow .n { grid-area: n; font-size: 11.5px; color: var(--ink-2); }
+.erow.on .n { color: rgba(255, 255, 255, 0.78); }
+.erow.past:not(.on) .d, .erow.past:not(.on) .t { color: var(--ink-2); }
+
+/* il globo si può cliccare */
+#stage.pick { cursor: crosshair; }
+
+#live .clockbox { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 4px 16px 10px; }
+#live .clock { font-family: var(--mono); font-size: 30px; line-height: 1; letter-spacing: -0.02em; color: var(--accent-ink); font-feature-settings: "tnum"; white-space: nowrap; }
+#live .clock small { font-size: 13px; letter-spacing: 0; color: var(--ink-2); margin-left: 6px; }
+#live .clock-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-family: var(--mono); font-size: 11px; color: var(--ink-2); text-align: right; padding-bottom: 2px; font-feature-settings: "tnum"; }
+
+#sky { display: block; width: 100%; height: auto; background: #0b0d12; border-top: 1px solid rgba(18, 21, 26, 0.18); }
+#plot { display: block; width: 100%; height: auto; background: #f7f7f5; border-top: 1px solid rgba(18, 21, 26, 0.18); border-bottom: 1px solid rgba(18, 21, 26, 0.12); }
+#live .actions { display: flex; align-items: center; gap: 6px; padding: 10px 12px 6px; }
+#live .actions .btn { padding-inline: 9px; white-space: nowrap; }
+#live .shutter-btn { padding-right: 12px; }
+#live .shutter-btn span { min-width: 64px; text-align: left; }
+#live .plotkind { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+#live .seg.mini { padding: 2px; border-radius: 9px; }
+#live .seg.mini button { padding: 4px 8px; font-size: 11px; border-radius: 7px; text-transform: none; letter-spacing: 0; }
+
+@media (max-width: 860px) {
+  :root { --live-w: min(310px, calc(100vw - 20px)); }
+  #plot, #live .plotkind { display: none; }
+  #live .clock { font-size: 22px; }
+  #live .clock-side { display: none; }
+  .elist { max-height: 180px; }
+  #live .shutter-btn { flex: 1; justify-content: center; }
+  #live .shutter-btn span { min-width: 0; }
+}
+@media (max-height: 800px) and (min-width: 861px) { #sky { height: 150px; width: auto; max-width: 100%; margin: 0 auto; } }

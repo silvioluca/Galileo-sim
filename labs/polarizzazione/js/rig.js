@@ -442,8 +442,8 @@ export class Rig {
   // ───────────────────────────── il campo elettrico ─────────────────────────────
   _buildField() {
     const mat = new THREE.MeshStandardMaterial({ color: '#e8452c', roughness: 0.4, emissive: '#e8452c', emissiveIntensity: 0.35 });
-    this.eShaft = new THREE.InstancedMesh(cyl(0.0011, 0.0011, 1, 8).translate(0, 0.5, 0), mat, 220);
-    this.eHead = new THREE.InstancedMesh(new THREE.ConeGeometry(0.0032, 0.008, 10).translate(0, -0.004, 0), mat, 220);
+    this.eShaft = new THREE.InstancedMesh(cyl(0.0007, 0.0007, 1, 8).translate(0, 0.5, 0), mat, 220);
+    this.eHead = new THREE.InstancedMesh(new THREE.ConeGeometry(0.0021, 0.007, 16).translate(0, -0.0035, 0), mat, 220);
     for (const m of [this.eShaft, this.eHead]) { m.count = 0; m.frustumCulled = false; m.userData.noOutline = true; m.userData.noAO = true; this.group.add(m); }
     this.eBuf = new BeamBuffer(400);
     this.eLine = new LineSegments2(this.eBuf.geometry(), new LineMaterial({ vertexColors: true, linewidth: 0.0012, worldUnits: true, toneMapped: false }));
@@ -466,7 +466,7 @@ export class Rig {
         prev = tip.clone(); prevL = L;
         if (L < 0.0025 || n >= 220) continue;
         d.copy(pt.e).divideScalar(L); q.setFromUnitVectors(up, d);
-        m.compose(pt.p, q, V3(1, L - 0.006 > 0 ? L - 0.006 : 0.0001, 1)); this.eShaft.setMatrixAt(n, m);
+        m.compose(pt.p, q, V3(1, L - 0.005 > 0 ? L - 0.005 : 0.0001, 1)); this.eShaft.setMatrixAt(n, m);
         m.compose(tip, q, one); this.eHead.setMatrixAt(n, m);
         n++;
       }

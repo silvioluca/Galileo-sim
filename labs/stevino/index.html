@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La legge di Stevino — Galileo Sim</title>
+<meta name="description" content="La pressione nei liquidi fermi in 3D: una capsula manometrica da calare in cinque liquidi e girare in ogni direzione, i vasi comunicanti con i rubinetti, il tubo a U con due liquidi, il paradosso idrostatico con quattro vasi dal fondo uguale e il barometro di Torricelli.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: una vasca cilindrica piena d'acqua con una capsula manometrica appesa a un'asta, collegata da un tubicino a un manometro a U con l'acqua rossa"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Fluidi · Idrostatica</p>
+    <h1>La legge di <em>Stevino</em></h1>
+    <p class="lede">In un liquido fermo la pressione cresce con la profondità, p = ρ g h. Non conta la forma del recipiente né quanto liquido contiene, e alla stessa profondità è uguale in tutte le direzioni.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Esperienza <span>01</span></h2>
+      <div data-ctl="exp"></div>
+    </section>
+    <section class="sec" data-only="probe">
+      <h2>La sonda <span>02</span></h2>
+      <div class="row" data-ctl="depth"></div>
+      <div class="row" data-ctl="dir"></div>
+      <div class="row" data-ctl="liquid"></div>
+      <div class="row" data-ctl="oil"></div>
+      <div class="row" data-ctl="tank"></div>
+      <p class="help">Puoi anche trascinare la capsula su e giù.</p>
+    </section>
+    <section class="sec" data-only="forms utube" hidden>
+      <h2>I vasi <span>02</span></h2>
+      <div class="row" data-ctl="vkind"></div>
+      <div data-only="forms">
+        <div class="row" data-ctl="vol"></div>
+        <span class="seg-label">Rubinetti aperti</span>
+        <div class="chips valves" id="valves"></div>
+        <div class="btnrow">
+          <button class="btn" id="vopen">Apri tutti</button>
+          <button class="btn" id="vclose">Chiudi tutti</button>
+        </div>
+        <p class="help">L'acqua si versa nell'imbuto. Puoi anche fare clic sulle leve dei rubinetti.</p>
+      </div>
+      <div data-only="utube" hidden>
+        <div class="row" data-ctl="base"></div>
+        <div class="row" data-ctl="top"></div>
+        <div class="row" data-ctl="h2"></div>
+      </div>
+    </section>
+    <section class="sec" data-only="paradox" hidden>
+      <h2>I quattro vasi <span>02</span></h2>
+      <div class="row" data-ctl="level"></div>
+      <div class="row" data-ctl="pliq"></div>
+      <div class="row" data-ctl="sel"></div>
+      <p class="help">Puoi anche scegliere il vaso con un clic.</p>
+    </section>
+    <section class="sec" data-only="baro" hidden>
+      <h2>Il barometro <span>02</span></h2>
+      <div class="row" data-ctl="alt"></div>
+      <div class="row" data-ctl="tilt"></div>
+      <p class="help">Puoi anche trascinare il terzo tubo per inclinarlo.</p>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>03</span></h2>
+      <div data-only="probe paradox baro" data-ctl="arrows"></div>
+      <div data-only="forms" data-ctl="plane" hidden></div>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>La legge.</b> Simon Stevin, da noi Stevino, studiò l'equilibrio dei liquidi nel 1586. A profondità h la pressione è quella dell'aria più ρ g h. Se ci sono più liquidi uno sull'altro, i contributi ρ g Δh si sommano strato per strato. Le densità sono quelle a 20 °C e g vale 9,807 m/s²; per il mercurio si usa la densità a 0 °C, quella della definizione del millimetro di mercurio.</p>
+      <p><b>La sonda.</b> La capsula gira attorno al centro della membrana, che resta alla stessa profondità. La pressione passa all'aria del tubicino e al manometro, un tubo a U con 82 cm d'acqua colorata: il dislivello Δh, letto al millimetro, dà p = ρ g Δh. Quando la pressione cambia la colonna oscilla un poco. La membrana è molto morbida: la sua tensione e la compressione dell'aria si trascurano.</p>
+      <p><b>I vasi comunicanti.</b> Ogni vaso scambia acqua con il tubo di collegamento, già pieno, con una portata proporzionale alla differenza di pressione. Il flusso si ferma quando la pressione in fondo è la stessa, cioè quando i livelli sono uguali. Nei tubi molto sottili la capillarità solleverebbe l'acqua di qualche millimetro: qui si trascura.</p>
+      <p><b>Il tubo a U.</b> I due liquidi non si mescolano. Alla quota della superficie di separazione la pressione nei due rami è la stessa, quindi ρ₁ h₁ = ρ₂ h₂: conoscendo una densità si ricava l'altra. Versando il liquido la colonna oscilla, con una massa che cresce via via.</p>
+      <p><b>Il paradosso idrostatico.</b> Il fondo di ogni vaso è un pistone appoggiato su una cella di carico; una bilancia misura a parte il liquido. La forza sul fondo è ρ g h S per tutti. La differenza con il peso viene dalle pareti, che spingono perpendicolarmente alla loro superficie: nel vaso svasato reggono parte del liquido, in quelli che si stringono lo spingono verso il basso.</p>
+      <p><b>Il barometro.</b> La pressione dell'aria sulla vaschetta regge una colonna di mercurio alta p / ρ g: al mare 760 mm, qualunque sia la forma del tubo. Nel tubo inclinato la colonna è più lunga, ma arriva alla stessa altezza, finché il tubo è pieno. La pressione alle varie quote è quella dell'atmosfera standard; il livello nella vaschetta si considera fisso. Con l'acqua servirebbero più di 10 metri: per questo le pompe aspiranti non la sollevano più in alto.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>← →</b> cambia la misura · <b>A</b> annota · <b>P</b> pausa</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le misure">
+  <div class="bar top"><span><b id="live-title">La sonda</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="310" aria-label="Lo schema dell'esperienza, con le misure"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)">Pausa</button>
+      <button class="btn small" id="note" title="Annota la misura (A)">Annota</button>
+      <button class="btn small" id="clear" title="Cancella i punti annotati">Cancella</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Riempio le vasche…<small>Galileo Sim · Fluidi</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

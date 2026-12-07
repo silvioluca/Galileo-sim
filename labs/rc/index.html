@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il circuito RC — Galileo Sim</title>
+<meta name="description" content="La carica e la scarica di un condensatore in 3D, su una basetta (breadboard): un deviatore a levetta, un resistore e un condensatore elettrolitico, l'amperometro in serie e il voltmetro ai capi del condensatore, il cronometro. La costante di tempo τ = RC, le curve esponenziali, il logaritmo della corrente, l'energia.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: un alimentatore da laboratorio, un amperometro e un voltmetro collegati a una basetta bianca su una piastra d'alluminio; sulla basetta un deviatore a levetta, un resistore a fasce colorate e un condensatore elettrolitico blu, con le mini pinze a coccodrillo degli strumenti; accanto un cronometro"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Elettricità · Circuiti</p>
+    <h1>Il circuito <em>RC</em></h1>
+    <p class="lede">Un condensatore si carica e si scarica attraverso un resistore: la tensione e la corrente seguono un'esponenziale, con il ritmo dato da τ = RC.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Il circuito <span>01</span></h2>
+      <div data-ctl="sw"></div>
+      <div data-ctl="R"></div>
+      <div data-ctl="C"></div>
+      <p class="build" id="build"></p>
+    </section>
+    <section class="sec">
+      <h2>Alimentatore <span>02</span></h2>
+      <div data-ctl="on"></div>
+      <div class="row" data-ctl="Vset"></div>
+    </section>
+    <section class="sec">
+      <h2>Il tempo <span>03</span></h2>
+      <div data-ctl="speed"></div>
+      <div data-ctl="auto"></div>
+      <div class="row" data-ctl="half"></div>
+    </section>
+    <section class="sec">
+      <h2>Strumenti <span>04</span></h2>
+      <div data-ctl="ideal"></div>
+      <div data-ctl="dots"></div>
+    </section>
+    <section class="sec">
+      <h2>I conti <span>05</span></h2>
+      <div id="solution" aria-live="off"></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>06</span></h2>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <div class="row" data-ctl="ambient"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Il circuito.</b> Sulla basetta, un deviatore a levetta con tre posizioni (ON-OFF-ON): il piedino centrale, il comune, va da una parte alla linea + e dall'altra alla linea −. Dal comune la corrente passa nell'amperometro, le cui pinze mordono due anelli di prova, poi nel resistore, poi nel condensatore elettrolitico, che ha il reoforo − nella linea −. Il voltmetro è ai capi del condensatore. Come nei deviatori veri, la levetta sta dalla parte opposta del contatto chiuso.</p>
+      <p><b>I componenti.</b> Resistori a strato di carbone con tolleranza 5 %. Condensatori elettrolitici da 16 V con tolleranza 20 %: il valore vero di ciascuno è diverso dal nominale, quasi sempre un po' più grande, e si scopre dal grafico. Hanno una piccola corrente di perdita, qualche microampere: come una resistenza di alcuni megaohm in parallelo. Cambiando il condensatore se ne monta uno nuovo, scarico.</p>
+      <p><b>Gli strumenti.</b> Il voltmetro ha 10 MΩ: con resistori grandi, insieme alla perdita, porta via un po' di corrente e la tensione finale resta sotto quella dell'alimentatore. L'amperometro in serie ha 10 Ω sulle portate dei milliampere. I multimetri si aggiornano tre volte al secondo; il cronometro riparte a ogni scatto del deviatore. Con «ideali» i valori sono esatti e gli strumenti perfetti.</p>
+      <p><b>Il calcolo.</b> A ogni passo la tensione del condensatore segue la soluzione esatta dell'equazione del circuito, C dV/dt = (V<sub>0</sub> − V)/R − V/R<sub>p</sub>: un'esponenziale verso il valore finale, qualunque sia la velocità del tempo. Il τ «dal grafico» è la pendenza della retta di ln |I| contro t, calcolata sui punti del tratto in corso. I conti del pannello usano i valori nominali.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Clic</b> sulla levetta o <b>Spazio</b>: carica e scarica · <b>trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>← →</b> tensione · <b>A</b> annota · <b>P</b> pausa</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le misure">
+  <div class="bar top"><span><b id="live-title">Il cronometro</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="380" aria-label="Lo schema del circuito, con il deviatore nella sua posizione"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico nel tempo"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)">Pausa</button>
+      <button class="btn small" id="note" title="Annota le letture degli strumenti e il tempo (A)">Annota</button>
+      <button class="btn small" id="clear" title="Cancella i punti annotati e le curve di prima">Cancella</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Carico il condensatore…<small>Galileo Sim · Elettricità</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

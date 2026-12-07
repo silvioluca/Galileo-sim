@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il sistema solare — Galileo Sim</title>
+<meta name="description" content="Il sistema solare in 3D, con le posizioni vere dei pianeti a ogni data: distanze in scala lineare o logaritmica, i dati fisici e orbitali di ogni pianeta con un clic, le tre leggi di Keplero, Plutone e la cometa di Halley.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: il Sole sospeso nel buio sopra un pavimento a griglia, con i pianeti sulle loro orbite; un clic su un pianeta ne mostra i dati"></canvas>
+<div id="labels"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Astronomia · Gravitazione</p>
+    <h1>Il <em>sistema solare</em></h1>
+    <p class="lede">Otto pianeti, un pianeta nano e una cometa, dove sono davvero alla data che scegli. Un clic su un corpo mostra i suoi dati; tre esperienze per le leggi di Keplero.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Esperienza <span>01</span></h2>
+      <div data-ctl="exp"></div>
+    </section>
+    <section class="sec" data-only="system k3">
+      <h2>La scala <span>02</span></h2>
+      <p class="help" data-only="system">Un clic su un pianeta, o sul suo nome, per vederne i dati.</p>
+      <p class="help" data-only="k3" hidden>Il quadrato del periodo è proporzionale al cubo del semiasse: in anni e unità astronomiche, T² = a³.</p>
+      <div class="row" data-ctl="scale"></div>
+      <div data-ctl="trueSize"></div>
+      <div data-ctl="extras"></div>
+    </section>
+    <section class="sec" data-only="k1 k2" hidden>
+      <h2>Il corpo <span>02</span></h2>
+      <p class="help" data-only="k1" hidden>L'orbita è un'ellisse e il Sole sta in uno dei due fuochi.</p>
+      <p class="help" data-only="k2" hidden>Il raggio dal Sole al corpo spazza aree uguali in tempi uguali.</p>
+      <div class="row" data-ctl="sel"></div>
+      <div data-ctl="strings" data-only="k1" hidden></div>
+      <div data-ctl="sectors" data-only="k2" hidden></div>
+    </section>
+    <section class="sec">
+      <h2>Tempo e disegno <span>03</span></h2>
+      <div class="row" data-ctl="speed"></div>
+      <div data-ctl="vectors"></div>
+      <div data-ctl="orbits" data-only="system k3"></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>04</span></h2>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Le posizioni.</b> All'avvio i pianeti sono dove si trovano oggi. Ogni orbita è un'ellisse fissata da sei numeri, gli elementi orbitali del Jet Propulsion Laboratory della NASA, validi dal 1800 al 2050 e corretti secolo per secolo; per ogni data si risolve l'equazione di Keplero M = E − e sin E. La cometa di Halley segue l'ellisse del suo passaggio del 1986: il prossimo è previsto per l'estate del 2061.</p>
+      <p><b>Le distanze.</b> Nella vista lineare un'unità astronomica, i 150 milioni di km fra la Terra e il Sole, vale 15 cm: Nettuno sta a 4,5 m. Nella vista logaritmica ogni passo uguale moltiplica la distanza per lo stesso numero: così i pianeti interni non si schiacciano contro il Sole, ma le ellissi si deformano. Le leggi di Keplero si guardano nella vista lineare.</p>
+      <p><b>Le grandezze.</b> Sole e pianeti sono molto ingranditi, altrimenti non si vedrebbero: con «Grandezze vere» il Sole, nella vista lineare, è una pallina di 1,4 mm e la Terra un granello di 13 millesimi di millimetro.</p>
+      <p><b>Prima legge.</b> Le orbite sono ellissi e il Sole sta in un fuoco. La somma delle distanze dai due fuochi è la stessa in ogni punto, 2a: è il filo del giardiniere, che disegna un'ellisse con due picchetti e una corda.</p>
+      <p><b>Seconda legge.</b> Il segmento dal Sole al pianeta spazza aree uguali in tempi uguali: vicino al Sole il pianeta corre, lontano rallenta. L'area spazzata in un secondo, la velocità areolare, vale metà del momento angolare per chilogrammo e non cambia mai.</p>
+      <p><b>Terza legge.</b> Il quadrato del periodo è proporzionale al cubo del semiasse: T² = 4π² a³ / GM. In anni e unità astronomiche il rapporto vale 1. I periodi della simulazione sono quelli osservati: per Giove il rapporto è 0,999, perché attorno al Sole gira anche la massa del pianeta.</p>
+      <p><b>Le superfici.</b> L'immagine della Terra viene dagli esempi di three.js e deriva dalle fotografie della NASA; le altre superfici, gli anelli di Saturno e le code della cometa sono disegnati dal programma. I dati fisici vengono dalle schede della NASA; il numero delle lune dei pianeti giganti cresce di anno in anno.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>clic</b> su un pianeta per i suoi dati · <b>P</b> o <b>barra spaziatrice</b> pausa · <b>R</b> torna a oggi</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Il corpo scelto">
+  <div class="bar top"><span><b id="live-title">Terra</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <div id="card" aria-live="off"></div>
+  <canvas id="plot" width="768" height="250" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="shutter-btn" id="go" title="Ferma il tempo e riprendi (P o barra spaziatrice)"><i></i><span>Pausa</span></button>
+      <button class="btn small" id="reset" title="Torna alla data di oggi (R)">Oggi</button>
+      <button class="btn small" id="peri" title="Salta al prossimo passaggio al perielio del corpo scelto">Al perielio</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Preparo il sistema solare…<small>Galileo Sim · Astronomia</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

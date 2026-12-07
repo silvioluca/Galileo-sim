@@ -6,6 +6,7 @@
 // La pallina nel getto: un asciugacapelli su un sostegno che si inclina, la pallina, il fumo, un'asta graduata.
 // Coordinate: x lungo il tubo, y in alto, z verso chi guarda; il tubo ha l'asse a quota PIPE.Y0.
 import * as THREE from 'three';
+import { Arrow } from '../../../shared/js/arrow.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { canvasTexture } from '../../../shared/js/geo.js';
 import { PIPE, JET } from './flow.js';
@@ -319,7 +320,7 @@ export class Rig {
     stick.position.set(-0.24, 0.5, -0.12);
     this._mesh(new RoundedBoxGeometry(0.12, 0.02, 0.1, 2, 0.005).translate(-0.24, 0.01, -0.12), M.iron, g);
     // forze sulla pallina
-    this.arrows = ['#15181c', '#2c67dc', '#e8452c'].map((c) => { const a = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.1, c, 0.02, 0.012); a.visible = false; g.add(a); return a; });
+    this.arrows = ['#15181c', '#2c67dc', '#e8452c'].map((c) => { const a = new Arrow(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.1, c, 0.02, 0.012); a.visible = false; g.add(a); return a; });
     // fumo
     const N = 2200;
     this.smokeN = N;

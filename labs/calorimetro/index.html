@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il calorimetro — Galileo Sim</title>
+<meta name="description" content="Il calorimetro in 3D, in spaccato: la massa equivalente con l'acqua calda, il calore specifico dei metalli e la legge di Dulong e Petit, il calore latente del ghiaccio, il riscaldatore elettrico con il trucco di Rumford e il mulinello di Joule a grandezza naturale.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: un calorimetro in spaccato con l'acqua, l'agitatore e la sonda; a sinistra una piastra con il bicchiere dell'acqua calda, portato da un carrello su una rotaia"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Termodinamica · Calorimetria</p>
+    <h1>Il <em>calorimetro</em></h1>
+    <p class="lede">In un recipiente isolato il calore ceduto da un corpo è quello assorbito dagli altri. Dalle temperature si ricavano calori specifici e calori latenti, e si scopre che anche il lavoro scalda.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Esperienza <span>01</span></h2>
+      <div data-ctl="exp"></div>
+    </section>
+    <section class="sec" data-only="mix">
+      <h2>La mescolanza <span>02</span></h2>
+      <div class="row" data-ctl="add"></div>
+      <div data-only="mix-water">
+        <div class="row" data-ctl="m2"></div>
+        <div class="row" data-ctl="T2"></div>
+      </div>
+      <div data-only="mix-metal" hidden>
+        <div class="row" data-ctl="metal"></div>
+        <div class="row" data-ctl="mm"></div>
+      </div>
+      <div data-only="mix-ice" hidden>
+        <div class="row" data-ctl="mi"></div>
+        <div class="row" data-ctl="Ti"></div>
+      </div>
+      <div class="row" data-ctl="m1"></div>
+      <div class="row" data-ctl="T1"></div>
+      <div class="row" data-ctl="cont"></div>
+    </section>
+    <section class="sec" data-only="elec" hidden>
+      <h2>Il riscaldatore <span>02</span></h2>
+      <div class="row" data-ctl="liq"></div>
+      <div class="row" data-ctl="ml"></div>
+      <div class="row" data-ctl="Tl"></div>
+      <div class="row" data-ctl="V"></div>
+      <div class="row" data-ctl="dur"></div>
+    </section>
+    <section class="sec" data-only="joule" hidden>
+      <h2>Il mulinello <span>02</span></h2>
+      <div class="row" data-ctl="M"></div>
+      <div class="row" data-ctl="n"></div>
+      <div class="row" data-ctl="mw"></div>
+      <div class="row" data-ctl="off"></div>
+    </section>
+    <section class="sec">
+      <h2>Condizioni e misura <span>03</span></h2>
+      <div class="row" data-ctl="Ta"></div>
+      <div data-only="mix elec" data-ctl="stir"></div>
+      <div data-only="mix" data-ctl="corr"></div>
+      <div data-only="mix-metal mix-ice elec" data-ctl="useMe" hidden></div>
+      <div class="row" data-ctl="speed"></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>04</span></h2>
+      <div data-ctl="cutaway"></div>
+      <div data-ctl="colors"></div>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Gli scambi di calore.</b> Acqua, vaso e campione hanno ognuno la sua temperatura e si scambiano calore in proporzione alla differenza. Il vaso ne scambia con l'aria: 0,11 W per ogni grado di differenza con l'isolante, 0,42 W senza. Dalla superficie scoperta dell'acqua si perde altro calore, soprattutto per evaporazione: circa 10 W a 60 °C. La piccola perdita di massa si trascura. La sonda segue l'acqua con 4 secondi di ritardo e segna il centesimo di grado. Durante il travaso il tempo scorre alla velocità normale.</p>
+      <p><b>La massa equivalente.</b> Anche vaso, sonda e agitatore si scaldano: insieme assorbono 75 J per grado, come 17,9 g d'acqua. È la massa equivalente m<sub>e</sub>, che si misura con l'acqua calda e poi si aggiunge alla massa dell'acqua. Il calore specifico dell'acqua è 4186 J/(kg·K) a ogni temperatura.</p>
+      <p><b>Correggere le dispersioni.</b> Mentre gli scambi avvengono, una parte del calore se ne va. Si registra la temperatura prima e dopo, si prolungano le due rette e si legge il salto nell'istante che rende uguali le aree fra le rette e la curva: è quello che si avrebbe se lo scambio fosse immediato.</p>
+      <p><b>I metalli.</b> Il campione sta nell'acqua bollente, a 100 °C, e si raffredda un poco nell'aria mentre viene spostato: per questo il valore ricavato è appena più basso. Nel 1819 Dulong e Petit notarono che una mole di metallo ha quasi sempre la stessa capacità termica, circa 3R = 24,9 J/K: quindi c ≈ 3R/M. Il campione ignoto è uno dei metalli più noti: si riconosce confrontando il suo calore specifico e la massa molare che se ne ricava.</p>
+      <p><b>Il ghiaccio.</b> Prima si scalda fino a 0 °C, con un calore specifico di 2090 J/(kg·K), poi fonde assorbendo 334 kJ/kg a temperatura costante: il calore latente, scoperto da Joseph Black intorno al 1760. Se l'acqua arriva a 0 °C prima che il ghiaccio sia finito, i due restano insieme in equilibrio.</p>
+      <p><b>Il riscaldatore.</b> La resistenza è di 2,5 Ω e l'energia fornita è V·I·t; oltre i 70 °C la protezione termica spegne tutto. Il conte di Rumford usava un trucco: se si parte tanto sotto la temperatura dell'aria quanto si finisce sopra, il calore che entra all'inizio compensa quello che esce alla fine.</p>
+      <p><b>Il mulinello di Joule.</b> Pesi, altezza, acqua e numero di discese sono quelli dell'esperienza pubblicata da Joule nel 1850. Le pale frenano come il quadrato della velocità, così i pesi scendono quasi subito a velocità costante, circa 6 cm al secondo; le carrucole si prendono lo 0,7 % del lavoro. Alla fine di ogni discesa si toglie il perno che lega il tamburo all'asse e si riavvolgono le corde con la manovella, senza muovere le pale. Joule trovò un valore che corrisponde a circa 4,16 J per caloria; qui la caloria è definita come 4,186 J. L'acqua si scalda di pochi decimi di grado: per vederlo, nel colore la variazione è moltiplicata per 60.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>barra spaziatrice</b> per cominciare · <b>P</b> pausa · <b>R</b> da capo</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le misure">
+  <div class="bar top"><span><b id="live-title">La mescolanza</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="310" aria-label="La formula, il valore ricavato e il bilancio dell'energia"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="shutter-btn" id="go" title="Comincia (barra spaziatrice)"><i></i><span>Versa</span></button>
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)" disabled>Pausa</button>
+      <button class="btn small" id="reset" title="Prepara una nuova misura (R)">Da capo</button>
+      <button class="btn small" id="clear" title="Cancella le misure fatte">Cancella</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Scaldo l'acqua…<small>Galileo Sim · Termodinamica</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 // main.js — La guidovia
 import * as THREE from 'three';
+import { Arrow } from '../../../shared/js/arrow.js';
 import { Stage } from '../../../shared/js/stage.js';
 import { Tags } from '../../../shared/js/tags.js';
 import { expandablePlot } from '../../../shared/js/plotview.js';
@@ -63,7 +64,7 @@ async function boot() {
 
   // ───────────────────────── vettori, centro di massa, filo dell'esplosione, immagini stroboscopiche ─────────────────────────
   const mkArrow = (c) => {
-    const a = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.1, c, 0.02, 0.012);
+    const a = new Arrow(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.1, c, 0.02, 0.012);
     a.traverse((o) => { o.userData.noAO = true; if (o.material) { o.material.depthTest = false; o.material.transparent = true; } o.renderOrder = 7; });
     a.visible = false;
     rig.trk.add(a);

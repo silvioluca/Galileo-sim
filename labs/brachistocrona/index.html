@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La brachistocrona e la tautocrona — Galileo Sim</title>
+<meta name="description" content="La curva della discesa più veloce in 3D: palline d'acciaio in gara su retta, arco di cerchio, parabola e cicloide, e una curva da modellare o da far cercare al computer; la conca dove si arriva sul fondo nello stesso tempo da qualunque altezza; il pendolo cicloidale di Huygens accanto a un pendolo semplice.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: piste di tondini d'alluminio a forma di retta, arco, parabola e cicloide davanti a un pannello quadrettato, con le palline d'acciaio in partenza"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Meccanica · Curve di discesa</p>
+    <h1><em>Brachistocrona</em> e <em>tautocrona</em></h1>
+    <p class="lede">La discesa più veloce fra due punti non è la più corta: è un arco di cicloide. E su una conca a forma di cicloide si arriva sul fondo nello stesso tempo da qualunque altezza.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Esperienza <span>01</span></h2>
+      <div data-ctl="exp"></div>
+    </section>
+    <section class="sec" data-only="race">
+      <h2>La gara <span>02</span></h2>
+      <span class="seg-label">Le curve in gara</span>
+      <div class="chips curves" id="curves"></div>
+      <div id="free-tools" hidden>
+        <p class="help">Trascina su e giù i punti bianchi della tua curva, oppure falla cercare al computer.</p>
+        <div class="btnrow">
+          <button class="btn" id="search" title="Sposta un punto alla volta e tiene le modifiche che fanno diminuire il tempo">Cerca la più veloce</button>
+          <button class="btn" id="ptsreset" title="Riporta la tua curva alla forma iniziale">Ricomincia</button>
+        </div>
+      </div>
+      <div class="row" data-ctl="L"></div>
+      <div class="row" data-ctl="H"></div>
+    </section>
+    <section class="sec" data-only="bowl" hidden>
+      <h2>La conca <span>02</span></h2>
+      <div class="row" data-ctl="bowl"></div>
+      <div class="row" data-ctl="R"></div>
+      <span class="seg-label">Distanza dal fondo alla partenza</span>
+      <div class="row" data-ctl="s0"></div>
+      <div class="row" data-ctl="s1"></div>
+      <div class="row" data-ctl="s2"></div>
+      <div class="row" data-ctl="s3"></div>
+    </section>
+    <section class="sec" data-only="huygens" hidden>
+      <h2>I pendoli <span>02</span></h2>
+      <div class="row" data-ctl="ell"></div>
+      <div class="row" data-ctl="amp"></div>
+      <p class="help">Puoi anche trascinare una delle due sfere.</p>
+    </section>
+    <section class="sec">
+      <h2>Moto e tempo <span>03</span></h2>
+      <div class="row" data-ctl="mode"></div>
+      <div class="row" data-ctl="slow"></div>
+    </section>
+    <section class="sec">
+      <h2>Osservare <span>04</span></h2>
+      <div data-only="race bowl" data-ctl="gen"></div>
+      <div data-only="race" data-ctl="strobe"></div>
+      <div data-only="huygens" data-ctl="paths" hidden></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>05</span></h2>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>La brachistocrona.</b> Nel 1638 Galileo dimostrò che lungo un arco di cerchio si scende prima che lungo la corda, e pensò che l'arco fosse la curva più veloce. Nel 1696 Johann Bernoulli propose il problema ai matematici d'Europa; lo risolsero anche Newton, Leibniz, Jakob Bernoulli e de L'Hôpital. La risposta è la cicloide, la curva di un punto sul bordo di un cerchio che rotola sotto la linea di partenza. All'inizio scende ripida, così la pallina prende subito velocità; se l'arrivo è lontano scende perfino più in basso e poi risale.</p>
+      <p><b>La legge di Snell.</b> Bernoulli pensò la pallina come un raggio di luce in strati dove la velocità aumenta scendendo, v = √(2gd). La luce segue il percorso più rapido e mantiene costante sen α / v, con α l'angolo dalla verticale. Il grafico «Snell» mostra questo rapporto, diviso per il valore della cicloide: solo per lei è sempre 1.</p>
+      <p><b>La tua curva.</b> È una spline cubica che passa per cinque punti. La ricerca non sa nulla della cicloide: sposta un punto alla volta, calcola il tempo senza attriti e tiene lo spostamento se il tempo diminuisce; quando non migliora più, dimezza il passo. Se una curva è troppo convessa la pallina si stacca dai binari, vola e ricade.</p>
+      <p><b>La tautocrona.</b> Sulla cicloide la forza lungo la curva è proporzionale alla distanza dal fondo, s'' = −g s / 4R, come in una molla: il tempo fino al fondo è π√(R/g), da qualunque punto si parta. Sul cerchio e sulla parabola, che sul fondo hanno la stessa curvatura, chi parte più in alto arriva dopo.</p>
+      <p><b>Il pendolo di Huygens.</b> Un pendolo semplice rallenta quando l'ampiezza cresce. Huygens scoprì la proprietà della cicloide nel 1659 e ne scrisse nell'<i>Horologium Oscillatorium</i> del 1673: se il filo, lungo 4R, si appoggia a due ganasce a forma di cicloide, la sfera percorre una cicloide uguale e il periodo è 2π√(ℓ/g) con ogni ampiezza.</p>
+      <p><b>Senza attriti e reale.</b> Senza attriti la pallina è un punto che scivola. La pallina reale, d'acciaio e da 25 mm, rotola su due tondini: parte dell'energia va nella rotazione e, rotolando senza strisciare, impiega il 24 % di tempo in più su ogni curva. Dove la pista è ripida striscia (attrito statico 0,30, dinamico 0,24); ci sono anche l'attrito volvente e la resistenza dell'aria. Per questo, sulla conca reale, i tempi della cicloide differiscono di circa un centesimo di secondo. Il moto è calcolato a passi di un decimo di millisecondo; le curve sono quelle del centro della pallina. Per i pendoli l'opzione reale aggiunge lo smorzamento dell'aria.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>barra spaziatrice</b> per partire · <b>P</b> pausa · <b>R</b> riporta</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le misure">
+  <div class="bar top"><span><b id="live-title">La gara</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="310" aria-label="Lo schema dell'esperienza, con i tempi"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="shutter-btn" id="go" title="Via (barra spaziatrice)"><i></i><span>Via</span></button>
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)" disabled>Pausa</button>
+      <button class="btn small" id="reset" title="Riporta tutto in partenza (R)">Riporta</button>
+      <button class="btn small" id="clear" title="Cancella i punti misurati">Cancella</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Piego i binari…<small>Galileo Sim · Meccanica</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

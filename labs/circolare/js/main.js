@@ -1,5 +1,6 @@
 // main.js — Il moto circolare
 import * as THREE from 'three';
+import { Arrow } from '../../../shared/js/arrow.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { Stage } from '../../../shared/js/stage.js';
@@ -77,7 +78,7 @@ async function boot() {
   for (const k of ['A', 'B']) {
     arrows[k] = {};
     for (const [n, c] of Object.entries(VEC)) {
-      const a = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.1, c, 0.035, 0.022);
+      const a = new Arrow(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.1, c, 0.035, 0.022);
       a.traverse((o) => { o.userData.noAO = true; if (o.material) { o.material.depthTest = false; o.material.transparent = true; } o.renderOrder = 7; });
       a.visible = false;
       world.add(a);

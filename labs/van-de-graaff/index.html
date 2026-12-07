@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il generatore di Van de Graaff — Galileo Sim</title>
+<meta name="description" content="Il generatore di Van de Graaff in 3D: la cinghia porta la carica dentro la cupola, la tensione sale fino a centinaia di kilovolt, le scintille scoccano verso la sfera a terra, le strisce di carta si rizzano, i piattini volano via, la punta disperde la carica e piega la fiamma di una candela.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: un generatore di Van de Graaff, con la base, la colonna trasparente in cui scorre la cinghia e la cupola di alluminio; accanto una sfera d'ottone su un'asta collegata a terra"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Elettricità · Elettrostatica</p>
+    <h1>Il generatore di <em>Van de Graaff</em></h1>
+    <p class="lede">Una cinghia di gomma porta la carica dentro una sfera di metallo, dove il campo è nullo: la carica passa all'esterno, e la tensione sale finché l'aria non comincia a condurre.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Il motore <span>01</span></h2>
+      <div data-ctl="motor"></div>
+      <div class="row" data-ctl="speed"></div>
+      <div data-ctl="roller"></div>
+      <p class="help">La cinghia strofina il rullo in basso; il pettine a terra spruzza sulla cinghia la carica di segno opposto a quella del rullo, e la cinghia la porta su, al pettine dentro la cupola.</p>
+    </section>
+    <section class="sec">
+      <h2>La cupola <span>02</span></h2>
+      <div class="row" data-ctl="R"></div>
+      <div class="row" data-ctl="hum"></div>
+      <div data-ctl="cut"></div>
+    </section>
+    <section class="sec">
+      <h2>La scarica <span>03</span></h2>
+      <div data-ctl="ball"></div>
+      <div class="row" data-ctl="gap"></div>
+      <button class="btn small wide" id="discharge" title="La sfera a terra va a toccare la cupola e la scarica (S)">Scarica la cupola</button>
+    </section>
+    <section class="sec">
+      <h2>Sulla cupola <span>04</span></h2>
+      <div data-ctl="acc"></div>
+      <p class="help" data-only="hair" hidden>Le strisce di carta velina prendono la carica della cupola: cariche dello stesso segno, si respingono e si rizzano.</p>
+      <p class="help" data-only="plates" hidden>Il piattino in cima ha la carica della cupola e ne viene respinto: vola via quando la spinta supera il peso.</p>
+      <button class="btn small wide" id="replates" data-only="plates" hidden title="Rimette i piattini impilati sulla cupola">Rimetti i piattini</button>
+      <p class="help" data-only="point" hidden>Sulla punta il campo è fortissimo: l'aria si ionizza, la carica se ne va e il vento di ioni piega la fiamma della candela.</p>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>05</span></h2>
+      <div data-ctl="charges"></div>
+      <div data-ctl="field"></div>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <div class="row" data-ctl="ambient"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>La cinghia.</b> Una cinghia di lattice larga 3,4 cm gira fra due rulli. Il rullo in basso, di teflon, strappa elettroni alla gomma e si carica negativo; il suo campo, intensissimo sulle punte del pettine collegato a terra, ionizza l'aria, e gli ioni positivi, attirati dal rullo, si posano sulla cinghia. Con un rullo di nylon succede il contrario e la cinghia porta su carica negativa. Ogni metro di cinghia porta circa 0,2 microcoulomb: a 6 m/s fanno 1,2 microampere.</p>
+      <p><b>Perché la carica entra.</b> In alto la cinghia passa davanti a un secondo pettine, collegato alla cupola, che raccoglie la carica. Il pettine sta dentro la cupola, dove il campo della cupola è nullo: la carica non sente la tensione già raggiunta e passa sulla faccia esterna. Per questo la tensione può crescere quasi senza limite, finché la carica non comincia ad andarsene.</p>
+      <p><b>La cupola.</b> Una sfera di raggio R ha capacità 4πε₀R: circa 13 pF per 12 cm di raggio, un po' di più per la vicinanza del banco. Il campo sulla superficie è la tensione divisa per il raggio. L'aria cede intorno ai 30 kV/cm, un po' di più su una sfera piccola (formula di Peek); le giunture e i graffi di una cupola di lamiera lo abbassano a circa due terzi. Sopra quella soglia l'effetto corona si porta via una corrente che cresce in fretta con la tensione: la cupola di 12 cm si ferma intorno ai 240 kV.</p>
+      <p><b>Le scintille.</b> La cupola e la sfera a terra (5 cm di diametro) sono due sfere conduttrici: le cariche e il campo si trovano con il metodo delle immagini, una serie di cariche puntiformi sull'asse. La scintilla scocca quando il campo sulla sfera, che è la più curva, supera quello a cui l'aria cede; la cupola perde il 98% della carica. Fra 1 e 4 cm il campo fra le due sfere è quasi uniforme e la tensione di scarica cresce con la distanza; più lontano il campo si concentra sulla sfera piccola, e la tensione cresce più piano.</p>
+      <p><b>L'umidità.</b> L'aria umida lascia sulla colonna un velo d'acqua appena conduttore e porta via la carica: la resistenza di dispersione, 30 000 miliardi di ohm con l'aria secca, cala di un fattore e ogni 11 punti di umidità. Sopra il 50% anche la cinghia trattiene meno carica.</p>
+      <p><b>Le strisce e i piattini.</b> Sulla superficie di un conduttore carico c'è una pressione verso l'esterno, ε₀E²/2. Le strisce di carta velina (17 g/m²) si sollevano quando questa pressione è confrontabile con il loro peso, intorno ai 2 kV/cm. Un piattino di alluminio (3,5 g, 12 cm di diametro) si stacca quando ε₀E²A supera il suo peso, a circa 5 kV/cm, e porta con sé una carica 2ε₀EA, un decimo di microcoulomb: in volo lo spinge la cupola, lo frena l'aria.</p>
+      <p><b>La punta.</b> Sulla punta di un ago il raggio di curvatura è una frazione di millimetro: l'aria si ionizza già a una decina di kilovolt, e la corrente che se ne va cresce come V(V−V₀). Con 1,2 µA in arrivo, la cupola si ferma a circa 25 kV. Gli ioni respinti dalla punta trascinano l'aria: il vento elettrico piega la fiamma della candela.</p>
+      <p><b>I segni.</b> Un segno + o − ogni 40 nC sulla cupola, distribuiti secondo la densità di carica (più fitti dalla parte della sfera). Sulla cinghia i segni mostrano solo dove viaggia la carica.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>barra spaziatrice</b> motore · <b>S</b> scarica · <b>P</b> pausa · <b>R</b> da capo · <b>1–4</b> inquadrature</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Il generatore">
+  <div class="bar top"><span><b id="live-title">Il generatore</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="310" aria-label="La cinghia che porta la carica, la cupola con la sua carica e il campo, le correnti che entrano ed escono"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="shutter-btn" id="go" title="Accendi o spegni il motore (barra spaziatrice)"><i></i><span>Accendi</span></button>
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)">Pausa</button>
+      <button class="btn small" id="act" title="La sfera a terra tocca la cupola e la scarica (S)">Scarica</button>
+      <button class="btn small" id="reset" title="Cupola scarica, motore spento (R)">Da capo</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Monto il generatore…<small>Galileo Sim · Elettricità</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

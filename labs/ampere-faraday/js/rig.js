@@ -11,6 +11,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { canvasTexture } from '../../../shared/js/geo.js';
 import { SegBuffer } from '../../../shared/js/lines.js';
+import { Arrow } from '../../../shared/js/arrow.js';
 import { SWING, MAGNET, ROD_Y, STRIPS, magnetX } from './physics.js';
 
 const MONO = '"Geist Mono Variable", Consolas, monospace';
@@ -217,11 +218,10 @@ export class Rig {
 
   // ───────────────────────────── frecce I, B, F ─────────────────────────────
   _arrow(color) {
-    const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color, roughness: 0.4, emissive: color, emissiveIntensity: 0.25 });
-    const shaft = this._mesh(cyl(0.0016, 0.0016, 1, 10).translate(0, 0.5, 0), mat, g, false);
-    const head = this._mesh(new THREE.ConeGeometry(0.0045, 0.012, 14).translate(0, 0.006, 0), mat, g, false);
-    g.userData = { shaft, head, noOutline: true }; g.visible = false; this.group.add(g);
-    return g;
+    const a = new Arrow(V3(0, 1, 0), V3(0, 0, 0), 0.05, color, 0.012);
+    a.traverse((o) => { o.userData.noOutline = true; o.userData.noAO = true; });
+    a.visible = false; this.group.add(a);
+    return a;
   }
   _buildArrows() { this.arrows = { I: this._arrow('#e2a400'), B: this._arrow('#2a56b8'), F: this._arrow('#d2402a'), I2: this._arrow('#e2a400'), F2: this._arrow('#d2402a'), B2: this._arrow('#2a56b8') }; }
   /** Freccia a da p lungo d (vettore: la lunghezza è la sua norma). */
@@ -229,9 +229,8 @@ export class Rig {
     const L = d ? d.length() : 0;
     a.visible = show && L > 0.004;
     if (!a.visible) return;
-    a.position.copy(p); a.quaternion.setFromUnitVectors(V3(0, 1, 0), d.clone().normalize());
-    const hl = Math.min(0.012, L * 0.45);
-    a.userData.shaft.scale.y = L - hl; a.userData.head.position.y = L - hl; a.userData.head.scale.setScalar(hl / 0.012);
+    a.position.copy(p); a.setDirection(d.clone().normalize());
+    a.setLength(L, Math.min(0.012, L * 0.45));
   }
 
   // ───────────────────────────── alimentatore e cavi ─────────────────────────────
