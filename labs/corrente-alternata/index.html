@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrente continua e alternata — Galileo Sim</title>
+<meta name="description" content="Corrente continua e alternata in 3D: un generatore di funzioni, una lampadina, due LED rosso e verde montati uno al contrario dell'altro, un resistore; l'oscilloscopio, l'amperometro a zero centrale, il multimetro in V⎓ e V~. Frequenza, periodo, picco, valore efficace, potenza media, lo sfarfallio.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: un generatore di funzioni collegato con cavi a banana a un amperometro a zero centrale e a una basetta di legno con due morsetti, su cui c'è il carico (una lampadina, due LED o un resistore); dietro un oscilloscopio con la sonda agganciata al morsetto A, a destra un multimetro"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Elettricità · Corrente alternata</p>
+    <h1>Corrente <em>continua</em> e alternata</h1>
+    <p class="lede">La continua spinge le cariche sempre nello stesso verso; l'alternata le fa andare avanti e indietro. L'oscilloscopio la disegna, il multimetro ne misura il valore efficace.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Il circuito <span>01</span></h2>
+      <div data-ctl="load"></div>
+      <p class="build" id="build"></p>
+    </section>
+    <section class="sec">
+      <h2>Il generatore <span>02</span></h2>
+      <div data-ctl="shape"></div>
+      <div data-ctl="on"></div>
+      <div class="row" data-ctl="Vdc" data-shape="dc"></div>
+      <div class="row" data-ctl="A" data-shape="ac"></div>
+      <div class="row" data-ctl="fl" data-shape="ac"></div>
+      <div class="row" data-ctl="off" data-shape="ac"></div>
+    </section>
+    <section class="sec">
+      <h2>Gli strumenti <span>03</span></h2>
+      <div data-ctl="mode"></div>
+      <div data-ctl="autoset"></div>
+      <div class="row" data-ctl="vdivI"></div>
+      <div class="row" data-ctl="tdivI"></div>
+      <div data-ctl="dots"></div>
+    </section>
+    <section class="sec">
+      <h2>Il tempo <span>04</span></h2>
+      <div data-ctl="speed"></div>
+    </section>
+    <section class="sec">
+      <h2>I conti <span>05</span></h2>
+      <div id="solution" aria-live="off"></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>06</span></h2>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <div class="row" data-ctl="ambient"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Il circuito.</b> Il generatore di funzioni ha un'uscita di potenza da 1,5 Ω: dal suo morsetto + un cavo va all'amperometro a zero centrale, poi al morsetto A della basetta; dal morsetto B si torna al −. Sulla basetta, fra le due lamine d'ottone, il carico. Il multimetro e la sonda dell'oscilloscopio sono ai capi di A e B; la pinzetta di massa della sonda morde la lamina del morsetto B.</p>
+      <p><b>La lampadina.</b> Da 12 V e 1,2 W: accesa ha 120 Ω, da fredda circa 9 Ω. Il filamento si scalda con la potenza elettrica e si raffredda irraggiando (∝ T⁴); la sua capacità termica gli dà un'inerzia di qualche centesimo di secondo. Per questo a 50 Hz la luce è quasi ferma e a pochi hertz sfarfalla, al doppio della frequenza.</p>
+      <p><b>I LED.</b> Due LED, uno al contrario dell'altro, con un resistore da 470 Ω: il rosso conduce sopra circa 1,9 V in un verso, il verde sopra 2,1 V nell'altro. La luce che vedi è quella media dell'ultimo fotogramma, con la persistenza dell'occhio (circa 30 ms): sotto una ventina di hertz li vedi alternarsi, a 50 Hz sembrano accesi insieme. Al rallentatore il tempo della fisica rallenta, l'occhio no.</p>
+      <p><b>Gli strumenti.</b> L'amperometro a bobina mobile è un oscillatore smorzato da 1,3 Hz: segue la corrente lenta, ma con l'alternata veloce segna la media, cioè zero. Il multimetro, a vero valore efficace, integra su qualche decimo di secondo: in V⎓ dà la media, in V~ l'efficace della sola parte alternata. L'oscilloscopio campiona la tensione fra A e B; il trigger aggancia il fronte che sale e la traccia sta ferma; con tempi per divisione lunghi scorre.</p>
+      <p><b>Il calcolo.</b> Il tempo è diviso in passi di qualche microsecondo, almeno 80 per periodo: a ogni passo la tensione del generatore, la corrente nel carico, la temperatura del filamento, la lettura degli strumenti. I conti del pannello usano i valori nominali.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Clic</b> sui tasti del generatore o sulla ghiera del multimetro · <b>trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>← →</b> frequenza · <b>↑ ↓</b> ampiezza · <b>M</b> V⎓/V~ · <b>Spazio</b> uscita · <b>P</b> pausa</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le misure">
+  <div class="bar top"><span><b id="live-title">Il generatore</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="380" aria-label="Lo schema del circuito, con la corrente di questo istante"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico nel tempo, sulla stessa finestra dell'oscilloscopio"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)">Pausa</button>
+      <button class="btn small" id="hold" title="Ferma la traccia dell'oscilloscopio e del grafico (RUN/STOP)">Ferma traccia</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Accendo il generatore…<small>Galileo Sim · Elettricità</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

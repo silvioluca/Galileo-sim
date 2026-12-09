@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La corrente di spostamento — Galileo Sim</title>
+<meta name="description" content="La corrente di spostamento e la quarta equazione di Maxwell in 3D: un condensatore a piatti in un circuito in alternata, una bobina esploratrice che misura il campo magnetico fra le armature e attorno al filo, l'oscilloscopio. La legge di Ampère-Maxwell, la superficie piatta e quella a sacco, il profilo B(r), i bordi del condensatore.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: un condensatore a piatti, due dischi di alluminio affacciati con i fili lungo l'asse, collegato a un generatore di funzioni e a un resistore di misura; davanti, su una rotaia, un carrello con un'asta graduata che porta una piccola bobina fra le armature o attorno al filo; dietro l'oscilloscopio e l'amplificatore della bobina"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Magnetismo · Equazioni di Maxwell</p>
+    <h1>La corrente di <em>spostamento</em></h1>
+    <p class="lede">Fra le armature di un condensatore non passa nessuna carica, eppure attorno c'è un campo magnetico, come attorno al filo. Lo crea il campo elettrico che cambia: è il termine che Maxwell aggiunse alla legge di Ampère.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Il condensatore <span>01</span></h2>
+      <div data-ctl="R"></div>
+      <div data-ctl="d"></div>
+      <div data-ctl="Rs"></div>
+      <p class="build" id="build"></p>
+    </section>
+    <section class="sec">
+      <h2>Il generatore <span>02</span></h2>
+      <div data-ctl="shape"></div>
+      <div data-ctl="on"></div>
+      <div class="row" data-ctl="A"></div>
+      <div class="row" data-ctl="fl"></div>
+    </section>
+    <section class="sec">
+      <h2>La bobina esploratrice <span>03</span></h2>
+      <div data-ctl="where"></div>
+      <div class="row" data-ctl="r"></div>
+      <div data-ctl="integ"></div>
+      <div data-ctl="scan"></div>
+      <div class="btnrow">
+        <button class="btn small" id="mark" title="Annota la lettura del campo a questa distanza (M)">Annota il punto</button>
+        <button class="btn small" id="clear" title="Cancella i punti annotati">Cancella i punti</button>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>L'oscilloscopio <span>04</span></h2>
+      <div data-ctl="autoset"></div>
+      <div class="row" data-ctl="v1I"></div>
+      <div class="row" data-ctl="v2I"></div>
+      <div class="row" data-ctl="tI"></div>
+    </section>
+    <section class="sec">
+      <h2>I campi <span>05</span></h2>
+      <div data-ctl="showE"></div>
+      <div data-ctl="showB"></div>
+      <div data-ctl="showJ"></div>
+      <div data-ctl="dots"></div>
+      <div data-ctl="surf"></div>
+      <div data-ctl="xray"></div>
+      <div data-ctl="Tv"></div>
+    </section>
+    <section class="sec">
+      <h2>I conti <span>06</span></h2>
+      <div id="solution" aria-live="off"></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>07</span></h2>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <div class="row" data-ctl="ambient"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Il banco.</b> Due dischi di alluminio, spessi 3 mm, affacciati su colonnine di teflon; i fili d'adduzione sono due tondini di rame lungo l'asse. Il generatore di funzioni (uscita da 50 Ω) carica e scarica il condensatore attraverso il resistore di misura, collegato a massa: CH1 legge la sua tensione, cioè la corrente nel filo. La bobina esploratrice, 200 spire su 8 mm di diametro, sta in cima a un'asta graduata, con l'asse lungo le linee di B. La sua f.e.m. è proporzionale a dB/dt: l'amplificatore la moltiplica per 100, oppure la integra e dà direttamente B (10 mV per nT), su CH2 e sul suo display.</p>
+      <p><b>Il campo elettrico.</b> Non è quello ideale, uniforme fra le armature e nullo fuori. È la soluzione dell'equazione di Laplace in coordinate cilindriche, armature spesse comprese, su una griglia che si infittisce vicino al bordo. Ne vengono la capacità vera (più grande di ε₀πR²/d, in accordo con la formula di Kirchhoff) e il flusso di E attraverso qualunque disco coassiale.</p>
+      <p><b>Il campo magnetico.</b> Per simmetria, sulla circonferenza coassiale che passa per la bobina B ha sempre lo stesso valore, e la legge di Ampère-Maxwell dà B · 2πr = μ₀ (I<sub>c</sub> + ε₀ dΦ<sub>E</sub>/dt). Fra le armature conta solo il flusso di E; attorno al filo, la corrente del filo più quel poco di flusso che gira attorno al bordo. A 2 MHz la lunghezza d'onda è 150 m: tutto è quasi statico, e il circuito è un RC in serie risolto esattamente sul periodo. Si suppone che i tondini proseguano diritti lungo l'asse; nella realtà le curve dei cavi disturbano un poco il campo lontano.</p>
+      <p><b>Il rumore.</b> La bobina e l'amplificatore hanno un rumore di fondo di qualche centesimo di nanotesla: a bassa frequenza la corrente di spostamento è così piccola da sparire nel rumore. I campi nel 3D e nello schema scorrono al rallentatore, un periodo ogni 1, 3 o 10 secondi; l'oscilloscopio e le misure mostrano invece il segnale vero, a ritmo di megahertz.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Clic</b> sui tasti del generatore · <b>trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>← →</b> frequenza · <b>↑ ↓</b> distanza della bobina · <b>G</b> armature/filo · <b>S</b> scansione · <b>M</b> annota · <b>A</b> superficie · <b>I</b> integratore · <b>E B X</b> campi e trasparenza · <b>Spazio</b> uscita · <b>P</b> pausa</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le misure">
+  <div class="bar top"><span><b id="live-title">Il campo alla bobina</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="380" aria-label="Lo spaccato del condensatore con le linee del campo elettrico, la corrente di spostamento, la circonferenza di Ampère e il bilancio delle correnti"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico: E, la corrente e B nel tempo; il campo B in funzione della distanza dall'asse; la corrente concatenata"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)">Pausa</button>
+      <button class="btn small" id="hold" title="Ferma la traccia dell'oscilloscopio (RUN/STOP)">Ferma traccia</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Carico le armature…<small>Galileo Sim · Magnetismo</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

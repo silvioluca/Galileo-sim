@@ -110,6 +110,7 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
   <div class="toolbar">
     <div class="filters" role="group" aria-label="Filtra per branca della fisica">
       <button type="button" data-f="tutti">Tutti <i></i></button>
+      <button type="button" data-f="misura" title="Strumenti di misura">Misura <i></i></button>
       <button type="button" data-f="meccanica">Meccanica <i></i></button>
       <button type="button" data-f="fluidi">Fluidi <i></i></button>
       <button type="button" data-f="termodinamica">Termodinamica <i></i></button>
@@ -126,6 +127,22 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
   </div>
 
   <div id="labs" class="labs">
+    <section class="branch" data-branch="misura" aria-label="Strumenti di misura">
+      <div class="list-head"><span><span class="bname">Strumenti di misura</span><span class="what">leggere, misurare, stimare l'incertezza</span></span><span class="count"></span></div>
+      <div class="cards">
+        <a class="lab" href="./labs/calibro/">
+          <figure><img src="./assets/lab-calibro.jpg" alt="Un calibro d'acciaio con il nonio stretto su un cilindro d'ottone" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Lunghezze</span>
+            <h2>Il <em>calibro</em></h2>
+            <p>Il calibro a corsoio con il nonio, il display o il quadrante: stringi i becchi su un cilindro, allargali in un anello, spingi l'asta in fondo a un foro. Poi il palmer, che legge il centesimo con una vite, e la forcella passa/non passa su un lotto di alberi. Correggi l'errore di zero, ripeti le misure e mettiti alla prova con un pezzo misterioso.</p>
+            <ul class="tags"><li>nonio</li><li>digitale e a orologio</li><li>palmer</li><li>passa / non passa</li><li>errore di zero</li><li>misure ripetute</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
     <section class="branch" data-branch="meccanica" aria-label="Meccanica">
       <div class="list-head"><span><span class="bname">Meccanica</span><span class="what">moto, forze, urti</span></span><span class="count"></span></div>
       <div class="cards">
@@ -479,6 +496,26 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
             <span class="go"><i></i>Apri il laboratorio</span>
           </div>
         </a>
+        <a class="lab" href="./labs/corrente-alternata/">
+          <figure><img src="./assets/lab-corrente-alternata.jpg" alt="Una basetta di legno con due morsetti e una lampadina accesa nel portalampada; la sonda dell'oscilloscopio aggancia il morsetto rosso, dietro l'oscilloscopio disegna una sinusoide gialla, a sinistra il generatore di funzioni segna 50 Hz e l'amperometro a zero centrale" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Corrente alternata</span>
+            <h2>Corrente <em>continua</em> e alternata</h2>
+            <p>Un generatore di funzioni accende una lampadina, due LED rosso e verde montati uno al contrario dell'altro o un resistore. Con la continua la corrente va in un verso solo; con l'alternata va e viene, e l'oscilloscopio la disegna. Il periodo, il picco, il valore efficace, il multimetro in V⎓ e in V~, la lampadina che sfarfalla a pochi hertz.</p>
+            <ul class="tags"><li>continua e alternata</li><li>frequenza e periodo</li><li>valore efficace</li><li>oscilloscopio</li><li>potenza media</li><li>forme d'onda</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/rlc/">
+          <figure><img src="./assets/lab-rlc.jpg" alt="Un pannello con quattro morsetti e, in serie, una bobina da 1200 spire con il nucleo di ferro appoggiato davanti, un condensatore rosso da 1 µF e una lampadina accesa; dietro l'oscilloscopio mostra due sinusoidi gialla e azzurra perfettamente in fase, alla risonanza" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Corrente alternata</span>
+            <h2>Il circuito <em>RLC</em></h2>
+            <p>Una bobina, un condensatore e un resistore in serie, con il generatore di funzioni e l'oscilloscopio a due canali. A una sola frequenza le reattanze si annullano: la corrente è la massima ed è in fase con la tensione. La curva di risonanza, il fattore di merito, lo sfasamento, il nucleo di ferro, le oscillazioni smorzate, i fasori.</p>
+            <ul class="tags"><li>risonanza</li><li>impedenza</li><li>reattanza</li><li>sfasamento</li><li>fattore di merito</li><li>fasori</li><li>oscillazioni smorzate</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -522,6 +559,16 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
             <h2>La legge di <em>Faraday-Neumann-Lenz</em></h2>
             <p>Spingi un magnete in una bobina e l'ago del galvanometro scatta; fermalo e torna a zero; tiralo fuori e scatta dall'altra parte. Fai girare una bobina fra i poli di un magnete per avere una tensione alternata, o continua con il commutatore. Lascia cadere tre magneti in tubi di rame, alluminio e plexiglas: le correnti indotte li frenano, e con i tubi in sezione si vede come.</p>
             <ul class="tags"><li>ε = −dΦ/dt</li><li>legge di Lenz</li><li>galvanometro</li><li>alternatore</li><li>commutatore</li><li>correnti parassite</li></ul>
+            <span class="go"><i></i>Apri il laboratorio</span>
+          </div>
+        </a>
+        <a class="lab" href="./labs/corrente-spostamento/">
+          <figure><img src="./assets/lab-corrente-spostamento.jpg" alt="Un condensatore a due dischi trasparenti sorretto da colonnine, con le linee arancioni del campo elettrico fra le armature; tutt'attorno al filo e al condensatore, cerchi blu del campo magnetico con le frecce; una spira verde abbraccia le armature; a sinistra il generatore a 1 MHz e la bobina esploratrice sul righello, a destra l'oscilloscopio con due sinusoidi" width="1600" height="1000" loading="lazy"></figure>
+          <div class="body">
+            <span class="no">Equazioni di Maxwell</span>
+            <h2>La corrente di <em>spostamento</em></h2>
+            <p>Fra le armature di un condensatore non passa carica, eppure attorno c'è un campo magnetico, uguale a quello attorno al filo. Misuralo con una bobina esploratrice a frequenze fino a 2 MHz, segui come cresce col raggio fuori e dentro le armature, e chiudi il conto con la legge di Ampère-Maxwell: sulla superficie piana conta la corrente nel filo, su quella a sacco il flusso del campo elettrico che cambia.</p>
+            <ul class="tags"><li>corrente di spostamento</li><li>Ampère-Maxwell</li><li>ε₀ dΦ/dt</li><li>condensatore</li><li>bobina esploratrice</li><li>superficie di Ampère</li></ul>
             <span class="go"><i></i>Apri il laboratorio</span>
           </div>
         </a>

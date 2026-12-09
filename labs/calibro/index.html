@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il calibro — Galileo Sim</title>
+<meta name="description" content="Gli strumenti per le lunghezze in 3D: calibro a corsoio a nonio, digitale e a orologio, palmer e calibro a forcella passa/non passa. Misure esterne, interne e di profondità, la lente sulla scala, l'errore di zero, le misure ripetute e un esercizio di lettura.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: uno strumento di misura d'acciaio (calibro a corsoio, palmer o calibro a forcella) stretto su un pezzo da misurare"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Strumenti di misura · Lunghezze</p>
+    <h1>Il <em>calibro</em></h1>
+    <p class="lede">Il calibro a corsoio con il nonio, il display o il quadrante; il palmer, che legge il centesimo con una vite; la forcella, che non misura ma dice subito se un pezzo è buono.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>Strumento <span>01</span></h2>
+      <div data-ctl="tool"></div>
+      <div data-tools="corsoio" data-ctl="kind"></div>
+      <div data-tools="corsoio" data-ctl="mode"></div>
+      <div data-mode="esterni" data-ctl="pE"></div>
+      <div data-mode="interni" data-ctl="pI" hidden></div>
+      <div data-mode="profondita" data-ctl="pD" hidden></div>
+      <div data-tools="palmer" data-ctl="pP" hidden></div>
+      <div data-tools="nonio" data-ctl="nonio"></div>
+      <div data-tools="digitale" data-ctl="unit" hidden></div>
+      <p class="note" data-tools="forcella" hidden>Un lotto di dodici alberi torniti, Ø 20 h7: buoni fra 19,979 e 20,000 mm. La forcella ha un lato che deve passare e uno che non deve passare.</p>
+    </section>
+    <section class="sec">
+      <h2>Misurare <span>02</span></h2>
+      <div class="btnrow" data-tools="corsoio palmer">
+        <button class="btn small" id="open" title="Allarga di 6 mm">Apri</button>
+        <button class="btn small" id="close" title="Porta i becchi o la vite a toccare il pezzo, senza forzare (Spazio)">Chiudi sul pezzo</button>
+        <button class="btn small" id="rotate" title="Apri, gira il pezzo e richiudi (R)">Gira il pezzo</button>
+      </div>
+      <div class="btnrow" data-tools="digitale" hidden>
+        <button class="btn small" id="zero" title="Il display segna zero dove sono i becchi adesso (Z)">Premi ZERO</button>
+      </div>
+      <div class="row" data-tools="corsoio palmer" data-ctl="s"></div>
+      <div data-tools="corsoio palmer" data-ctl="lock"></div>
+      <div data-tools="corsoio palmer" data-ctl="zeroErr"></div>
+      <div data-mode="profondita" data-ctl="cut" hidden></div>
+      <div class="btnrow" data-tools="forcella" hidden>
+        <button class="btn small" id="gP" title="Cala il lato P sull'albero">Prova P</button>
+        <button class="btn small" id="gNP" title="Cala il lato NP, quello rosso, sull'albero">Prova NP</button>
+        <button class="btn small" id="gBoth" title="I due lati, uno dopo l'altro (Spazio)">Tutti e due</button>
+      </div>
+      <div class="btnrow" data-tools="forcella" hidden>
+        <button class="btn small" id="gNext" title="Il prossimo albero del lotto (N)">Albero dopo</button>
+        <button class="btn small" id="gBatch" title="Controlla tutti gli alberi che mancano">Tutto il lotto</button>
+        <button class="btn small" id="gNew" title="Dodici alberi nuovi">Lotto nuovo</button>
+      </div>
+    </section>
+    <section class="sec" data-tools="nonio orologio palmer">
+      <h2>Leggi tu <span>03</span></h2>
+      <div data-ctl="quiz"></div>
+      <div class="quizrow" data-quiz hidden>
+        <input id="guess" type="text" inputmode="decimal" autocomplete="off" placeholder="per esempio 23,45" aria-label="La tua lettura, in millimetri">
+        <span class="unit">mm</span>
+        <button class="btn small" id="check">Controlla</button>
+      </div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <div class="btnrow" data-quiz hidden>
+        <button class="btn small" id="mystery" title="Un cilindro di diametro sconosciuto fra i becchi">Nuovo pezzo misterioso</button>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>Osservare <span>04</span></h2>
+      <div data-ctl="help"></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>05</span></h2>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <div class="row" data-ctl="ambient"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Il calibro a corsoio.</b> Un calibro d'acciaio da 150 mm, con la scala fissa incisa ogni millimetro. Il nonio decimale ha 10 tacche in 9 mm, il ventesimale 20 tacche in 39 mm, il cinquantesimale 50 tacche in 49 mm: la distanza fra due tacche del nonio è 1 o 2 mm meno la sensibilità. Le tacche sono disegnate come oggetti, non come immagine, nella posizione esatta: con la lente si vede la coincidenza come la si vedrebbe sul calibro vero.</p>
+      <p><b>Digitale e a orologio.</b> Il digitale arrotonda al centesimo di millimetro, o al mezzo millesimo di pollice; ZERO fa contare il display dal punto in cui si preme, per togliere l'errore di zero o misurare una differenza. Nel calibro a orologio una cremagliera sull'asta fa girare il pignone della lancetta: un giro è un millimetro, il quadrante ha cento tacche.</p>
+      <p><b>Il palmer.</b> Un micrometro 0–25 mm: la vite avanza di 0,5 mm a ogni giro e il tamburo ha 50 tacche, quindi ogni tacca è un centesimo. Sulla bussola le tacche sopra la linea sono i millimetri, quelle sotto i mezzi millimetri. La frizione slitta quando la vite tocca: la forza di misura è sempre la stessa.</p>
+      <p><b>La forcella.</b> Un calibro fisso per alberi Ø 20 h7, cioè fra 19,979 e 20,000 mm. Il lato P è aperto 20,000 mm, il lato NP, rosso, 19,979 mm. La forcella scende sull'albero se l'apertura è almeno il diametro, altrimenti si ferma appoggiata sopra. Gli alberi del lotto hanno diametri sparsi di qualche millesimo attorno a 19,989 mm.</p>
+      <p><b>La lettura.</b> L'apertura vera è un numero con molti decimali; lo strumento la arrotonda alla tacca, alla cifra o al centesimo più vicini. La lettura è quindi un multiplo della sensibilità, e un'incertezza più piccola della sensibilità non si può dichiarare.</p>
+      <p><b>I pezzi.</b> Le misure vere non sono tonde: il cilindro d'ottone è di 18,36 mm, il tubo di 25,04 mm fuori e 21,12 mm dentro. Ogni pezzo è appena ovale, di qualche centesimo: girandolo la misura cambia, e con il cinquantesimale si vede. I becchi si fermano al contatto, senza la forza che nel calibro vero deforma un poco il pezzo e lo strumento.</p>
+      <p><b>L'errore di zero.</b> Con l'interruttore il calibro chiuso segna 0,10 mm, come se i becchi fossero consumati, e il palmer 0,02 mm: ogni lettura va corretta togliendoli. Nel digitale basta premere ZERO a becchi chiusi.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Trascina il cursore</b> per aprire e chiudere · <b>← →</b> di due centesimi · <b>Spazio</b> chiude sul pezzo · <b>R</b> gira il pezzo · <b>A</b> annota · <b>P</b> pausa</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="La lettura">
+  <div class="bar top"><span><b id="live-title">La lettura</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="380" aria-label="La lettura ingrandita: la scala con il nonio, il display, il quadrante, la bussola con il tamburo o il campo di tolleranza"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico delle misure annotate"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="btn small" id="pause" title="Ferma e riprendi (P)">Pausa</button>
+      <button class="btn small" id="note" title="Annota la lettura (A)" data-tools="corsoio palmer">Annota</button>
+      <button class="btn small" id="clear" title="Cancella le misure annotate" data-tools="corsoio palmer">Cancella</button>
+    </div>
+    <div class="plotkind" data-tools="corsoio palmer"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Incido la scala…<small>Galileo Sim · Strumenti di misura</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

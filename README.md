@@ -8,6 +8,7 @@ I laboratori non sono numerati: la pagina iniziale li raggruppa per branca della
 
 | Branca | Titolo | Tema | Cartella |
 |--------|--------|------|----------|
+| Strumenti di misura | Il calibro: corsoio, palmer, forcella | Lunghezze | `labs/calibro/` |
 | Meccanica | Il moto di caduta | Cinematica | `labs/caduta/` |
 | Meccanica | Il piano inclinato | Dinamica | `labs/piano/` |
 | Meccanica | Il moto di rotolamento | Rotazione | `labs/rotolamento/` |
@@ -40,10 +41,13 @@ I laboratori non sono numerati: la pagina iniziale li raggruppa per branca della
 | Elettricità | Le leggi di Ohm | Circuiti | `labs/ohm/` |
 | Elettricità | Resistenze in serie e in parallelo | Circuiti | `labs/circuiti/` |
 | Elettricità | Il circuito RC | Circuiti | `labs/rc/` |
+| Elettricità | Corrente continua e alternata | Corrente alternata | `labs/corrente-alternata/` |
+| Elettricità | Il circuito RLC | Corrente alternata | `labs/rlc/` |
 | Magnetismo | Il campo magnetico | Campo magnetico | `labs/campo-magnetico/` |
 | Magnetismo | Le esperienze di Ørsted, Ampère e Faraday | Forze magnetiche | `labs/ampere-faraday/` |
 | Magnetismo | La forza di Lorentz | Forze magnetiche | `labs/lorentz/` |
 | Magnetismo | La legge di Faraday-Neumann-Lenz | Induzione elettromagnetica | `labs/faraday-neumann-lenz/` |
+| Magnetismo | La corrente di spostamento | Equazioni di Maxwell | `labs/corrente-spostamento/` |
 | Astronomia | I satelliti | Gravitazione | `labs/satelliti/` |
 | Astronomia | Il sistema solare | Gravitazione | `labs/sistema-solare/` |
 | Astronomia | Le eclissi | Eclissi | `labs/eclissi/` |
@@ -80,6 +84,13 @@ shared/                    codice comune a tutti i laboratori
   js/color.js              dalla lunghezza d'onda al colore (CIE 1931, sRGB)
   js/lines.js              linee "spesse" con buffer riutilizzabili (anche aggiornati solo nella parte nuova)
   js/spark.js              la scintilla elettrica: canale frastagliato con i rami, nucleo bianco e alone viola, lampo con i ritorni (elettrostatica)
+
+Strumenti di misura
+labs/calibro/              il calibro: a corsoio (a nonio, digitale, a orologio), palmer, a forcella
+  js/physics.js            noni decimale, ventesimale e cinquantesimale, letture del digitale (mm e pollici), del quadrante e del palmer (bussola e tamburo), pezzi con le misure vere e l'ovalizzazione, contatti, errore di zero, forcella Ø 20 h7 con il lotto di alberi, media e semidispersione
+  js/rig.js                calibro d'acciaio da 150 mm con tacche e numeri incisi come geometria, becchi incrociati, cursore con il nonio, il display (tasti ON/OFF, ZERO, mm/in) o il quadrante con la cremagliera, rotella, vite di bloccaggio, asta di profondità; palmer 0–25 mm con arco smaltato, bussola, tamburo, frizione; forcella P/NP con albero sui prismi a V; cilindro, sfera, moneta, tubo, anello, rondella, foro cieco in sezione, gradino, sostegno con il morsetto
+  js/lcd.js                cifre a sette segmenti del display, nel 3D e nel riquadro
+  js/ui.js, main.js        controlli, cursore e tamburo trascinabili, lettura ingrandita per ogni strumento (lente sul nonio, display, quadrante, bussola e tamburo, campo di tolleranza), esercizio di lettura, grafico delle misure annotate o del lotto
 
 Meccanica
 labs/caduta/               il moto di caduta
@@ -234,6 +245,14 @@ labs/rc/                   il circuito RC
   js/circuit.js            basetta, pezzi e fori, resistori a fasce e condensatori elettrolitici con tolleranza e perdita, voltmetro e amperometro veri, passo esatto della carica e della scarica, τ dalla retta di ln |I|
   js/rig.js                alimentatore, multimetri, cronometro, piastra e basetta, deviatore a levetta ON-OFF-ON, resistore, condensatore con la guaina stampata, ponticelli, anelli di prova e mini pinze, cavi, corrente su cavi, pezzi e lamine
   js/ui.js, main.js        controlli, deviatore con il puntatore e con Spazio, onda quadra, i conti con i valori nominali, schema con il deviatore e le cariche, grafici nel tempo e del logaritmo
+labs/corrente-alternata/   corrente continua e alternata
+  js/circuit.js            generatore di funzioni (continua, sinusoide, onda quadra, triangolo, offset) con la sua resistenza d'uscita, lampadina con il filamento che si scalda e irraggia (inerzia termica, resistenza che cresce con T), due LED antiparalleli con il resistore, resistore a filo; multimetro a vero valore efficace (media e scarto filtrati), equipaggio mobile dell'amperometro (oscillatore smorzato)
+  js/rig.js                generatore con il display e i tasti delle forme, oscilloscopio con lo schermo a reticolo, le manopole e i BNC, amperometro a zero centrale con la scala inclinata a due portate, multimetro sul cavalletto, basetta di legno con i morsetti e le lamine, lampadina E10, modulo con i LED rosso e verde, resistore di ceramica, sonda con l'uncino e la pinzetta di massa, cavi con spine a banana, corrente che va e viene
+  js/ui.js, main.js        controlli, campioni ad anello e trigger dell'oscilloscopio, regolazione automatica, persistenza dell'occhio, rallentatore, schema con la corrente di questo istante, grafici di tensione, corrente, potenza e luce
+labs/rlc/                  il circuito RLC
+  js/circuit.js            bobine da scuola da 300, 600 e 1200 spire con la resistenza del filo, nucleo di ferro lamellare (induttanza ×3,6 e perdite), condensatori a film e pezzi con la loro tolleranza, resistori o lampadina con il filamento che si scalda; L di/dt + R i + q/C = e(t) con Runge–Kutta, multimetro a vero valore efficace su ogni pezzo, valori nominali per i conti
+  js/rig.js                generatore di funzioni, oscilloscopio a due canali (tracce, XY, misure di frequenza e sfasamento), multimetro sul cavalletto, pannello con i quattro morsetti e le linguette, bobina con il rocchetto e il nucleo che entra e esce, condensatore MKT sul suo zoccolo, resistore di ceramica o portalampada, cavetti con spine impilabili, due sonde con la pinzetta di massa, corrente che va e viene
+  js/ui.js, main.js        controlli, trigger e misure su un periodo intero, scansione automatica della frequenza, schema in serie con il diagramma dei fasori, grafici delle tensioni, curva di risonanza e fase con la teoria
 
 Magnetismo
 labs/campo-magnetico/      il campo magnetico
@@ -253,6 +272,10 @@ labs/faraday-neumann-lenz/ la legge di Faraday-Neumann-Lenz
   js/physics.js            flusso di un magnete cilindrico in una spira (mutue induttanze, integrali ellittici), flusso concatenato con la bobina, ago del galvanometro smorzato, alternatore (N B S cos θ), freno delle correnti parassite in un tubo a parete sottile, caduta con la velocità limite
   js/rig.js                guida con il righello, bobine da 300, 600 e 1200 spire, magnete sull'asta; giogo con i poli, bobina rotante con la manovella, anelli o commutatore con le spazzole; telaio con i tubi di rame, alluminio e plexiglas, piastrina di sgancio, fotocellule, cronometro; galvanometro a zero centrale, cavi, correnti indotte e poli
   js/ui.js, main.js        controlli, magnete trascinabile, schemi con il verso delle correnti, grafici di ε e del flusso nel tempo, del picco con la velocità e la frequenza, della discesa e della velocità nei tubi
+labs/corrente-spostamento/ la corrente di spostamento
+  js/physics.js            campo elettrico del condensatore con i bordi (Laplace a simmetria assiale, SOR su griglia graduata), capacità, linee del campo, frazione di corrente concatenata, B = μ0 I_c / 2πr, circuito RC a regime con sinusoide, quadra e triangolare, bobina esploratrice e amplificatore
+  js/rig.js                armature a disco sulle colonnine di PTFE, cariche, binario con il carrello, righello e bobina; generatore fino a 2 MHz, resistenza di misura, amplificatore con il display, oscilloscopio, cavi coassiali; linee di E, cerchi di B, frecce della corrente di spostamento, superfici di Ampère piana e a sacco
+  js/ui.js, main.js        controlli, schema in sezione con il bilancio della legge di Ampère-Maxwell, grafici nel tempo, di B(r) e della corrente concatenata, scansione del raggio, esperimenti guidati
 
 Astronomia
 labs/satelliti/            i satelliti

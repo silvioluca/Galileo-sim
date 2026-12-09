@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il circuito RLC — Galileo Sim</title>
+<meta name="description" content="Il circuito RLC in serie in 3D: una bobina da scuola con il nucleo di ferro, un condensatore, un resistore o una lampadina, il generatore di funzioni, l'oscilloscopio a due canali e il multimetro. La risonanza, l'impedenza, lo sfasamento, il fattore di merito, le oscillazioni smorzate, i fasori.">
+<meta name="theme-color" content="#e6e9ee">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../vendor/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/css/lab.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Scena 3D: un pannello con quattro morsetti e, in serie fra loro, una bobina da scuola con il nucleo di ferro, un condensatore a film e un resistore (o una lampadina); a sinistra il generatore di funzioni, dietro l'oscilloscopio con due sonde, a destra il multimetro"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<aside id="panel" class="glass">
+  <header class="masthead">
+    <a class="back" href="../../">← Galileo Sim</a>
+    <p class="kicker">Elettricità · Corrente alternata</p>
+    <h1>Il circuito <em>RLC</em></h1>
+    <p class="lede">Una bobina, un condensatore e un resistore in serie. A una sola frequenza le loro reattanze si annullano: la corrente diventa la più grande possibile ed è in fase con la tensione.</p>
+  </header>
+  <div class="scroll">
+    <section class="sec">
+      <h2>I pezzi <span>01</span></h2>
+      <div data-ctl="n"></div>
+      <div data-ctl="core"></div>
+      <div data-ctl="C"></div>
+      <div data-ctl="R"></div>
+      <p class="build" id="build"></p>
+    </section>
+    <section class="sec">
+      <h2>Il generatore <span>02</span></h2>
+      <div data-ctl="shape"></div>
+      <div data-ctl="on"></div>
+      <div class="row" data-ctl="A"></div>
+      <div class="row" data-ctl="fl"></div>
+      <div data-ctl="sweep"></div>
+      <button class="btn small" id="clear" title="Cancella i punti delle scansioni">Cancella le scansioni</button>
+    </section>
+    <section class="sec">
+      <h2>Gli strumenti <span>03</span></h2>
+      <div data-ctl="dmmAt"></div>
+      <div data-ctl="xy"></div>
+      <div data-ctl="autoset"></div>
+      <div class="row" data-ctl="v1I"></div>
+      <div class="row" data-ctl="v2I"></div>
+      <div class="row" data-ctl="tI"></div>
+      <div data-ctl="dots"></div>
+    </section>
+    <section class="sec">
+      <h2>Il tempo <span>04</span></h2>
+      <div data-ctl="speed"></div>
+    </section>
+    <section class="sec">
+      <h2>I conti <span>05</span></h2>
+      <div id="solution" aria-live="off"></div>
+    </section>
+    <section class="sec">
+      <h2>Vista <span>06</span></h2>
+      <div data-ctl="outline"></div>
+      <div data-ctl="labels"></div>
+      <div class="row" data-ctl="ambient"></div>
+      <span class="seg-label" style="margin-top:10px">Inquadrature</span>
+      <div class="chips" id="views"></div>
+      <div class="row" data-ctl="quality"></div>
+    </section>
+    <section class="sec presets">
+      <h2>Esperimenti classici</h2>
+      <div class="chips" id="presets"></div>
+    </section>
+    <details class="about">
+      <summary>Dentro la simulazione</summary>
+      <p><b>Il circuito.</b> Sul pannello quattro morsetti: fra 1 e 2 la bobina, fra 2 e 3 il condensatore, fra 3 e 4 il resistore. Il generatore di funzioni, con un'uscita di potenza da 1,5 Ω, è collegato a 1 e 4. La sonda CH1 è sul morsetto 1, la CH2 sul 3; la massa comune è il morsetto 4. Così CH1 mostra la tensione del generatore e CH2 quella sul resistore, che è R · i: una copia della corrente. Il multimetro, a vero valore efficace, si sposta sui morsetti del pezzo da misurare.</p>
+      <p><b>I pezzi.</b> Le bobine da scuola da 300, 600 e 1200 spire hanno 2,2, 9 e 36 mH in aria e un po' di resistenza nel filo; il nucleo diritto di ferro lamellare moltiplica l'induttanza per circa 3,6 e aggiunge le perdite del ferro. I condensatori sono a film, da 0,47 a 10 µF. Ogni pezzo ha la sua tolleranza: la risonanza vera cade un po' lontano da quella calcolata con i valori nominali, come in laboratorio.</p>
+      <p><b>La lampadina.</b> Da 6 V e 0,6 W: accesa ha 60 Ω, da fredda pochi ohm. Il filamento si scalda con la corrente e irraggia (∝ T⁴): la sua resistenza cambia con la luce, e la curva di risonanza si deforma.</p>
+      <p><b>Il calcolo.</b> L'equazione del circuito, L di/dt + R i + q/C = e(t), è integrata con il metodo di Runge–Kutta, con almeno 120 passi per periodo del generatore e per periodo proprio del circuito. Il transitorio all'accensione, la risonanza, le oscillazioni smorzate dopo ogni salto dell'onda quadra non sono programmati: vengono fuori da soli. Le misure dell'oscilloscopio (valore efficace, frequenza, sfasamento) sono calcolate su un periodo intero fra due fronti del trigger; la scansione aspetta che il transitorio si spenga prima di misurare ogni punto. I conti del pannello usano i valori nominali.</p>
+    </details>
+  </div>
+</aside>
+
+<button id="panel-toggle" class="glass icon-btn" title="Mostra i controlli" aria-label="Mostra i controlli">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div id="hint" class="glass"><b>Clic</b> sui tasti del generatore · <b>trascina</b> per ruotare · <b>rotella</b> per lo zoom · <b>← →</b> frequenza · <b>↑ ↓</b> ampiezza · <b>R</b> risonanza · <b>S</b> scansione · <b>N</b> nucleo · <b>X</b> XY · <b>Spazio</b> uscita · <b>P</b> pausa</div>
+
+<div id="topright">
+  <span class="badge glass" title="Fotogrammi al secondo"><b id="fps">–</b> fps</span>
+  <button class="glass icon-btn" id="hide-panel" title="Nascondi i controlli (H)" aria-label="Nascondi i controlli">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+  </button>
+  <button class="glass icon-btn" id="fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<section id="live" aria-label="Le misure">
+  <div class="bar top"><span><b id="live-title">Il circuito</b></span><span class="status" id="status">–</span></div>
+  <div class="bar clockbox">
+    <div class="clock"><span id="clock">—</span></div>
+    <div class="clock-side"><span id="side1"></span><span id="side2"></span></div>
+  </div>
+  <canvas id="schema" width="768" height="380" aria-label="Lo schema del circuito RLC in serie, con il diagramma dei fasori"></canvas>
+  <canvas id="plot" width="768" height="260" aria-label="Grafico: le tensioni nel tempo, la curva di risonanza, la fase"></canvas>
+  <div class="bar">
+    <div class="actions">
+      <button class="btn small" id="pause" title="Ferma il tempo e riprendi (P)">Pausa</button>
+      <button class="btn small" id="hold" title="Ferma la traccia dell'oscilloscopio e del grafico (RUN/STOP)">Ferma traccia</button>
+    </div>
+    <div class="plotkind"><span>Grafico</span><div class="seg mini" id="plot-kind"></div></div>
+  </div>
+</section>
+
+<div id="metrics" class="glass" aria-live="off"></div>
+<div id="boot"><p>Avvolgo la bobina…<small>Galileo Sim · Elettricità</small></p></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
